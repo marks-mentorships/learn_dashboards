@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Test an app without a browser</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Test an app without a browser</h1>
+<h2>AppTest</h2>
+<p>You can test a query with <code>assert</code>. A dashboard also has a title, numbers and filters. Clicking through them by hand after every change gets skipped.</p>
+<p><strong>AppTest</strong> is a part of Streamlit that runs an app in memory. No server starts and no browser opens. Your code reads the page and changes the widgets.</p>
+<p><img alt="A test script on the left sends three arrows to an app running in memory: 1 run, 2 select Da Nang in the city filter, 3 read the paid revenue, 316,520 dollars." src="../../images/stage7/test_an_app/01_script_and_app.png" /></p>
+<pre><code class="language-python">from streamlit.testing.v1 import AppTest
+
+at = AppTest.from_file(&quot;app.py&quot;, default_timeout=30).run()
+</code></pre>
+<ul>
+<li><code>from_file</code> loads the app. A relative path starts from the folder of the file that calls it, not from your terminal.</li>
+<li><code>default_timeout=30</code> allows each run 30 seconds.</li>
+<li><code>.run()</code> runs the app once, from top to bottom. <code>at</code> now holds the page.</li>
+</ul>
+<h2>Read the page</h2>
+<p>Each kind of element is a list, in the order the app drew them.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>What you get</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>at.title[0].value</code></td>
+<td>the text of the first title</td>
+</tr>
+<tr>
+<td><code>at.metric[0].value</code></td>
+<td>the value of the first metric, as text</td>
+</tr>
+<tr>
+<td><code>at.dataframe[0].value</code></td>
+<td>the first table, as a pandas DataFrame</td>
+</tr>
+</tbody>
+</table>
+<h2>Worked example: a test for your first app</h2>
+<p>This test is for <code>exercises/stage0/hello_app.py</code>. It expects the finished app, with its title and metric. If you skipped that exercise, add those two lines first. The task is at the top of the file.</p>
+<p>Save this as <code>test_hello.py</code> in the course folder:</p>
+<pre><code class="language-python">from streamlit.testing.v1 import AppTest
+
+
+def test_hello():
+    at = AppTest.from_file(&quot;exercises/stage0/hello_app.py&quot;, default_timeout=30).run()
+    assert not at.exception
+    assert at.title[0].value == &quot;Homestay&quot;
+    assert at.metric[0].value == &quot;120&quot;
+</code></pre>
+<pre><code class="language-bash">python -m pytest -q test_hello.py
+</code></pre>
+<pre><code>.                                                                        [100%]
+1 passed in 0.31s
+</code></pre>
+<p>The app shows a number, but <code>value</code> is the text <code>"120"</code>. Compare text with text.</p>
+<h2>Act like a user</h2>
+<p>Pick a widget by its <code>key</code>, choose a value, then run the app again. This test uses the filter of <code>apps/revenue_app.py</code>:</p>
+<pre><code class="language-python">from streamlit.testing.v1 import AppTest
+
+
+def test_da_nang():
+    at = AppTest.from_file(&quot;apps/revenue_app.py&quot;, default_timeout=30).run()
+    at.selectbox(key=&quot;city&quot;).select(&quot;Da Nang&quot;)
+    assert at.metric[0].value == &quot;$1,200,000&quot;  # not run yet: the old page
+    at.run()
+    assert not at.exception
+    assert at.metric[0].value == &quot;$316,520&quot;
+</code></pre>
+<p>This test passes. <code>.select()</code> only sets the value. <strong>Without <code>.run()</code> nothing happens</strong>, and you still read the old page. You normally write both together: <code>.select("Da Nang").run()</code>.</p>
+<h2>An app error does not fail your test by itself</h2>
+<p>When the app crashes, AppTest does not raise the error in your test. It stores it in <code>at.exception</code>. Everything drawn before the crash is still on the page.</p>
+<p>Save this as <code>crash_app.py</code>:</p>
+<pre><code class="language-python">import streamlit as st
+
+st.title(&quot;Homestay&quot;)
+st.metric(&quot;Listings&quot;, 120)
+raise ValueError(&quot;the rest of the page is missing&quot;)
+</code></pre>
+<p>And this as <code>test_crash.py</code>:</p>
+<pre><code class="language-python">from streamlit.testing.v1 import AppTest
+
+
+def test_without_the_check():
+    at = AppTest.from_file(&quot;crash_app.py&quot;, default_timeout=30).run()
+    assert at.metric[0].value == &quot;120&quot;
+
+
+def test_with_the_check():
+    at = AppTest.from_file(&quot;crash_app.py&quot;, default_timeout=30).run()
+    assert not at.exception
+</code></pre>
+<p>Run <code>python -m pytest -q test_crash.py</code>. The output is long. It ends like this:</p>
+<pre><code>FAILED test_crash.py::test_with_the_check - assert not ElementList(_list=[Exc...
+1 failed, 1 passed in 0.37s
+</code></pre>
+<p>The first test passed although the app is broken. A check on something drawn after the crash would fail, because the element is not there. Do not rely on that. Write <code>assert not at.exception</code> after every run.</p>
+<p>Delete <code>test_count.py</code>, <code>test_hello.py</code>, <code>test_crash.py</code> and <code>crash_app.py</code> when you are done, if you made them.</p>
+<h2>What to test</h2>
+<ul>
+<li>The page opens without an error.</li>
+<li>The key number is right.</li>
+<li>A filter changes the number to the right value.</li>
+<li>Every option of a filter works.</li>
+</ul>
+<h2>Limits</h2>
+<p>AppTest does not draw the page. It cannot tell you that a chart is ugly, that labels overlap or that a colour is hard to read. It also has no <code>at.altair_chart</code> to read a chart with. Open the app and look at it too.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li>Forgetting <code>.run()</code> after <code>.select()</code>.</li>
+<li>Forgetting to check <code>at.exception</code>.</li>
+<li>Comparing the text <code>"$316,520"</code> with the number <code>316520</code>.</li>
+<li>Testing only the choice the page opens with.</li>
+</ul>
+<p>In the next exercise, each test receives the path of the app as <code>app_path</code>. The course passes it in, so plain <code>pytest</code> stops with <code>fixture 'app_path' not found</code>. Check that file through the course.</p>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

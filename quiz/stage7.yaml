@@ -1,0 +1,113 @@
+topic: stage7
+questions:
+  - id: stage7_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: "What is a silent failure on a dashboard?"
+    options:
+      a: "The page loads normally but a number on it is wrong"
+      b: "The page stops with a red error box for every reader"
+      c: "The page takes a very long time to show any chart"
+      d: "The nightly job writes an error message to its log"
+    answer: a
+    explanation: |
+      Nothing warns anyone. The page looks normal, so people believe the wrong number.
+    related_item: how_dashboards_break
+
+  - id: stage7_02
+    difficulty: easy
+    type: multiple_choice
+    prompt: "Why do you test a metric on a table with only a few rows?"
+    options:
+      a: "pytest can only read tables with fewer than ten rows"
+      b: "You can work out the right answer yourself by hand"
+      c: "A small table proves that the real data has no errors"
+      d: "DuckDB uses other rules for tables with many rows"
+    answer: b
+    explanation: |
+      A test needs an expected answer that does not come from the code under test. With a few rows you can write it down yourself.
+    related_item: metric_test
+
+  - id: stage7_03
+    difficulty: medium
+    type: multiple_choice
+    prompt: "When is a test for a metric worth having?"
+    options:
+      a: "When it passes every time you run it on your laptop"
+      b: "When it uses the real table with all of its bookings"
+      c: "When it fails for a broken version of the metric"
+      d: "When it runs the same query that the metric runs"
+    answer: c
+    explanation: |
+      A test that passes for correct and broken code tells you nothing. Break the code on purpose and check that the test fails.
+    related_item: metric_test
+
+  - id: stage7_04
+    difficulty: medium
+    type: multiple_choice
+    prompt: "A metric for March uses `created_at < '2026-03-31'` as its upper limit. Which test row finds the problem?"
+    options:
+      a: "A paid booking dated 2026-03-15"
+      b: "A cancelled booking dated 2026-03-01"
+      c: "A paid booking dated 2026-04-15"
+      d: "A paid booking dated 2026-03-31"
+    answer: d
+    explanation: |
+      The rule drops the last day. Only a row on that day changes the result. This is why tests include the first and last day of a period.
+    related_item: metric_test
+
+  - id: stage7_05
+    difficulty: medium
+    type: multiple_choice
+    prompt: "The source value is 90 and the saved value is `NULL`. What do `<>` and `IS DISTINCT FROM` return?"
+    options:
+      a: "`<>` gives `true`, `IS DISTINCT FROM` gives `NULL`"
+      b: "`<>` gives `NULL`, `IS DISTINCT FROM` gives `true`"
+      c: "`<>` gives `false`, `IS DISTINCT FROM` gives `true`"
+      d: "`<>` gives `true`, `IS DISTINCT FROM` gives `false`"
+    answer: b
+    explanation: |
+      `<>` with `NULL` gives `NULL`, so `WHERE` drops the row. `IS DISTINCT FROM` treats `NULL` as a value and gives `true`.
+    related_item: reconcile_to_source
+
+  - id: stage7_06
+    difficulty: easy
+    type: multiple_choice
+    prompt: "Which of these can AppTest NOT tell you?"
+    options:
+      a: "Whether two chart labels overlap"
+      b: "Which value the first metric shows"
+      c: "Whether the app raised an exception"
+      d: "Which choices a select box offers"
+    answer: a
+    explanation: |
+      AppTest runs the app in memory and does not draw the page. You have to look at the chart yourself.
+    related_item: test_an_app
+
+  - id: stage7_07
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Why do you write `assert not at.exception` after a run?"
+    options:
+      a: "Without it, AppTest does not run the app at all"
+      b: "It clears the earlier error before the next run of the app"
+      c: "An app error does not raise in your test by itself"
+      d: "It makes the app stop at the first warning"
+    answer: c
+    explanation: |
+      The error is stored in `at.exception`. Elements drawn before the crash are still there, so checks on them can pass on a broken app.
+    related_item: app_test
+
+  - id: stage7_08
+    difficulty: easy
+    type: multiple_choice
+    prompt: "You call `at.selectbox(key=\"city\").select(\"Hue\")` and nothing else. What does `at.metric[0].value` show?"
+    options:
+      a: "The revenue for Hue"
+      b: "An empty piece of text"
+      c: "An error from AppTest"
+      d: "The value from before"
+    answer: d
+    explanation: |
+      `.select()` only sets the value of the widget. The app runs again when you call `.run()`.
+    related_item: app_test
