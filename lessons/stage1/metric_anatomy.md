@@ -26,7 +26,7 @@ A definition has a name and seven parts.
 
 ```yaml
 name: paid_bookings
-description: Number of bookings with status paid, by booking date. Pending and cancelled bookings are left out.
+description: Number of bookings with status paid, by booking date.
 expression: count(*)
 table: fct_bookings
 filter: status = 'paid'

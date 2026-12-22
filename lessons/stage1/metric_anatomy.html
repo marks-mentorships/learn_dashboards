@@ -58,7 +58,7 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 <p><img alt="A definition card named paid revenue lists seven parts: add up amount, fct_bookings, paid bookings only, booking date, US dollars, pending and cancelled left out, owner An. The marketing and sales dashboards both read from it and both show 1.20M." src="../../images/stage1/metric_anatomy/01_definition_card.png" /></p>
 <h2>A worked card: paid bookings</h2>
 <pre><code class="language-yaml">name: paid_bookings
-description: Number of bookings with status paid, by booking date. Pending and cancelled bookings are left out.
+description: Number of bookings with status paid, by booking date.
 expression: count(*)
 table: fct_bookings
 filter: status = 'paid'

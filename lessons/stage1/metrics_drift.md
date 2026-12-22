@@ -12,7 +12,7 @@ Linh, the founder, asks: "Which one is right?" An has to answer, and you help An
 
 ## Read both queries
 
-Do not guess. Open the query behind each dashboard. Here they are for January 2026, a month with the same difference.
+Do not guess. Open the query behind each dashboard. Here they are for January 2026. The rules are the same, and the gap is smaller.
 
 Hoa:
 
@@ -132,5 +132,9 @@ WHERE created_at BETWEEN DATE '2026-01-01' AND DATE '2026-01-31';
 - **Comparing totals without the queries.** A gap has a cause in the rows. Find it.
 - **Putting a status rule in `WHERE` when you need two totals.** The rows are gone before either `sum` sees them.
 - **Forgetting cancelled bookings.** A plain `sum(amount)` counts them too.
+
+## Run your work
+
+The two exercises next are `.sql` files. Run one with `python run_sql.py <file>`, for example `python run_sql.py exercises/stage1/explain_the_gap.sql`. Compare the output with the comment at the top of the file. Then check it from the course menu.
 
 Press `n` to move on.

@@ -18,7 +18,7 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 <p>Linh, the founder, asks: &ldquo;Which one is right?&rdquo; An has to answer, and you help An.</p>
 <p><img alt="Two dashboards show 1.20M and 1.35M for March 2026. Below them, one bar is split into paid 1.20M and pending 0.15M. Hoa counts paid only. Bao counts paid and pending." src="../../images/stage1/metrics_drift/01_two_dashboards.png" /></p>
 <h2>Read both queries</h2>
-<p>Do not guess. Open the query behind each dashboard. Here they are for January 2026, a month with the same difference.</p>
+<p>Do not guess. Open the query behind each dashboard. Here they are for January 2026. The rules are the same, and the gap is smaller.</p>
 <p>Hoa:</p>
 <pre><code class="language-sql">SELECT sum(amount) AS revenue
 FROM fct_bookings
@@ -132,6 +132,8 @@ WHERE created_at BETWEEN DATE '2026-01-01' AND DATE '2026-01-31';
 <li><strong>Putting a status rule in <code>WHERE</code> when you need two totals.</strong> The rows are gone before either <code>sum</code> sees them.</li>
 <li><strong>Forgetting cancelled bookings.</strong> A plain <code>sum(amount)</code> counts them too.</li>
 </ul>
+<h2>Run your work</h2>
+<p>The two exercises next are <code>.sql</code> files. Run one with <code>python run_sql.py &lt;file&gt;</code>, for example <code>python run_sql.py exercises/stage1/explain_the_gap.sql</code>. Compare the output with the comment at the top of the file. Then check it from the course menu.</p>
 <p>Press <code>n</code> to move on.</p>
 </body>
 </html>
