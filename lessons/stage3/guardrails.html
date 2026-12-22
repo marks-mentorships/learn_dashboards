@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Input metrics, output metrics and guardrails</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Input metrics, output metrics and guardrails</h1>
+<h2>Output metrics</h2>
+<p>An <strong>output metric</strong> shows the result. Paid revenue is one. It moves late: when revenue falls, the cause happened before.</p>
+<h2>Input metrics</h2>
+<p>An <strong>input metric</strong> is something a team can change soon. Visits and conversion are input metrics. Hoa can run a campaign this week to get more visits. Nobody can change revenue directly.</p>
+<h2>Guardrails</h2>
+<p>A <strong>guardrail</strong> is a metric that must not get worse while you push another one.</p>
+<p>Say Bao&rsquo;s team pushes paid bookings up with an offer that people book and then cancel. Bookings go up, and so does the <strong>cancellation rate</strong>. That is not a win.</p>
+<p><img alt="A blue arrow pushes paid bookings up. Beside it, a rail marks the 8 percent limit for the cancellation rate. January 2026 at 7.8 percent and March at 7.2 percent are under the rail. February at 8.7 percent is above it and highlighted." src="../../images/stage3/guardrails/01_guardrail_rail.png" /></p>
+<h2>Choose a small set</h2>
+<ul>
+<li><strong>One output metric</strong>: paid revenue</li>
+<li><strong>Two or three input metrics</strong>: visits, conversion</li>
+<li><strong>One or two guardrails</strong>: cancellation rate</li>
+</ul>
+<p>A long list does not work. Nobody watches twelve numbers, and each one gets less attention.</p>
+<h2>Denominators</h2>
+<p>A rate is one count divided by another. The <strong>denominator</strong> is the one you divide by.</p>
+<p>The team defines the cancellation rate as cancelled bookings divided by <strong>all</strong> bookings: paid, pending and cancelled. The team&rsquo;s limit is 8%.</p>
+<p>This is not the revenue rule. Revenue counts paid bookings only. A cancelled booking was never one of the paid ones, so paid bookings cannot be its denominator. Write the denominator in the definition.</p>
+<h2>Worked example: March 2026</h2>
+<p>This is <code>g1.sql</code>, a scratch file:</p>
+<pre><code class="language-sql">SELECT status, count(*) AS bookings
+FROM fct_bookings
+WHERE created_at BETWEEN DATE '2026-03-01' AND DATE '2026-03-31'
+GROUP BY status
+ORDER BY status;
+</code></pre>
+<pre><code class="language-bash">python run_sql.py scratch.sql
+</code></pre>
+<pre><code>┌───────────┬──────────┐
+│  status   │ bookings │
+│  varchar  │  int64   │
+├───────────┼──────────┤
+│ cancelled │      248 │
+│ paid      │     2779 │
+│ pending   │      410 │
+└───────────┴──────────┘
+</code></pre>
+<p>All bookings: 248 + 2,779 + 410 = 3,437.</p>
+<table>
+<thead>
+<tr>
+<th>Denominator</th>
+<th>Calculation</th>
+<th>Rate</th>
+<th>Against the 8% limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>all bookings</td>
+<td>248 / 3,437</td>
+<td>7.2%</td>
+<td>under</td>
+</tr>
+<tr>
+<td>paid bookings only</td>
+<td>248 / 2,779</td>
+<td>8.9%</td>
+<td>over</td>
+</tr>
+</tbody>
+</table>
+<p>Same month, same cancellations. The wrong denominator raises a false alarm.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li>Dividing by paid bookings, because revenue uses paid bookings.</li>
+<li>Watching a guardrail only after it breaks. Put it next to the metric you push.</li>
+<li>Rounding the rate before you compare it with the limit. 8.2% rounded to two decimals is 0.08, which is not above 0.08.</li>
+<li>Picking a guardrail that the push cannot harm. It guards nothing.</li>
+</ul>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

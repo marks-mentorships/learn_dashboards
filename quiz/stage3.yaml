@@ -1,0 +1,113 @@
+topic: stage3
+questions:
+  - id: stage3_01
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Visits times conversion times average booking value gives a number that is not the revenue. What is the likely cause?"
+    options:
+      a: "Two branches use different filters for their bookings"
+      b: "The three branches have three different units of measure"
+      c: "A metric tree is only ever a rough estimate of the total"
+      d: "Visits went up while conversion went down in that month"
+    answer: a
+    explanation: |
+      `visits × (bookings / visits) × (revenue / bookings)` cancels to `revenue`. It can only fail when the parts are not built from the same rows. A tree that multiplies back can still be wrong, so also check the top number.
+    related_item: metric_trees
+
+  - id: stage3_02
+    difficulty: easy
+    type: multiple_choice
+    prompt: "Conversion goes from 5% to 4%. What is the relative change?"
+    options:
+      a: "A fall of 1 percent"
+      b: "A fall of 20 percent"
+      c: "A fall of 25 percent"
+      d: "A fall of 80 percent"
+    answer: b
+    explanation: |
+      (4 - 5) / 5 is a fall of 20 percent. In absolute terms it is 1 percentage point.
+    related_item: metric_trees
+
+  - id: stage3_03
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Visits changed by +2%, conversion by -15% and average booking value by -3%. Which branch do you split next?"
+    options:
+      a: "Visits, the largest count"
+      b: "Booking value, it is money"
+      c: "Conversion, it moved most"
+      d: "Revenue, at the top again"
+    answer: c
+    explanation: |
+      Follow the branch with the largest relative change. Then split it by a dimension.
+    related_item: find_the_branch
+
+  - id: stage3_04
+    difficulty: medium
+    type: multiple_choice
+    prompt: "The tree shows that social conversion fell. What does this tell you?"
+    options:
+      a: "The reason social visitors stopped booking"
+      b: "That the social campaign should be stopped"
+      c: "That other channels caused the social fall"
+      d: "Where to look, but not why it happened"
+    answer: d
+    explanation: |
+      A tree shows where a number moved. To learn why, you need more data or you need to ask people.
+    related_item: metric_trees
+
+  - id: stage3_05
+    difficulty: easy
+    type: multiple_choice
+    prompt: "Which of these is an input metric that a team can change soon?"
+    options:
+      a: "Visits to the site this week"
+      b: "Paid revenue for the whole year"
+      c: "Total revenue since the company began"
+      d: "Last year's average booking value"
+    answer: a
+    explanation: |
+      A campaign can change this week's visits. Revenue totals are output metrics, and past values cannot change.
+    related_item: guardrails
+
+  - id: stage3_06
+    difficulty: easy
+    type: multiple_choice
+    prompt: "The team pushes bookings up. What is a guardrail here?"
+    options:
+      a: "The target number of bookings for the team"
+      b: "A metric that must not get worse meanwhile"
+      c: "A rule that stops people from editing queries"
+      d: "The first input metric that the team improves"
+    answer: b
+    explanation: |
+      A guardrail catches harm from the push, for example a rising cancellation rate.
+    related_item: guardrails
+
+  - id: stage3_07
+    difficulty: medium
+    type: multiple_choice
+    prompt: "This course's cancellation rate divides the cancelled bookings by what?"
+    options:
+      a: "The paid bookings in that month"
+      b: "The pending bookings in that month"
+      c: "All bookings made in that month"
+      d: "All visits to the site that month"
+    answer: c
+    explanation: |
+      All bookings means paid, pending and cancelled. In March 2026 that is 248 of 3,437, or 7.2%. Dividing by paid bookings gives 8.9%.
+    related_item: cancellation_rate
+
+  - id: stage3_08
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Why split conversion by channel after the tree points to conversion?"
+    options:
+      a: "To make the three branches add up to the revenue"
+      b: "To replace the total with an average of channels"
+      c: "To turn conversion into an additive metric again"
+      d: "To see if one channel or all of them moved"
+    answer: d
+    explanation: |
+      The split can show one channel behind the change, or a change spread across all of them. Both answers are useful.
+    related_item: find_the_branch
