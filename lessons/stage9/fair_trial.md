@@ -93,6 +93,16 @@ python run_sql.py exercises/stage9/score_tools.sql
 
 The capstone course is the next step. There you build the whole path from the app database to a dashboard.
 
+## After this course
+
+The next exercise is the last one. After it, learn these next:
+
+- The **capstone** course: you build the whole path from an app database to a dashboard.
+- A cloud warehouse: [learn_snowflake](https://github.com/marks-mentorships/learn_snowflake).
+- AI agents that query your data: [learn_ai_agents](https://github.com/marks-mentorships/learn_ai_agents).
+
+Then build one dashboard on data you care about. Write its definitions first.
+
 ## Common mistakes
 
 - Setting the weights after the demos.

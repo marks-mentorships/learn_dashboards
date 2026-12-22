@@ -77,6 +77,7 @@ Keep two terminal tabs open. The course runs in the first. You work in the secon
 | `p` | Previous item |
 | `c` | Open the full curriculum in your browser |
 | `x` | Reset this exercise |
+| `r` | Reset your progress and go back to the start |
 | `q` | Quit |
 
 ## Curriculum
@@ -102,8 +103,8 @@ The learning path is: terminal, Git, SQL, Python, Docker, then the tool courses,
 
 - Before: [learn_terminal](https://github.com/marks-mentorships/learn_terminal), [learn_git_github](https://github.com/marks-mentorships/learn_git_github), and the SQL and Python courses
 - Beside it: [learn_snowflake](https://github.com/marks-mentorships/learn_snowflake) for a cloud warehouse, [learn_ai_agents](https://github.com/marks-mentorships/learn_ai_agents) for AI agents
-- The story: the analytics-stack comic in [learn-data](https://github.com/marks-mentorships/learn-data), chapter 4
-- After: the capstone, where you build the whole path from an app database to a dashboard
+- The story: the analytics-stack comic in learn-data, chapter 4
+- After: the capstone, where you build the whole path from an app database to a dashboard. The last lesson of this course also says what to learn next.
 
 ## For contributors
 
