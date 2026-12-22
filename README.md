@@ -59,7 +59,7 @@ The course remembers where you stopped.
 
 ## How it works
 
-Keep two terminal tabs open. The course runs in the first. You work in the second, with the virtual environment active there too (`source .venv/bin/activate`).
+Keep two terminal tabs open. The course runs in the first. You work in the second, with the virtual environment active there too (`source .venv/bin/activate`). To use a key in the course tab, type the letter, then press **Enter**.
 
 - **Lessons**: press `l` to open the page in your browser. Read it, then press `n`.
 - **Exercises**: open the file that the course names, for example `exercises/stage1/reproduce_both.sql`. The task is at the top of the file. Edit it, save it, then press `v` in the first tab to check your work.
@@ -72,7 +72,7 @@ Keep two terminal tabs open. The course runs in the first. You work in the secon
 | `l` | Open the lesson in your browser |
 | `v` | Check your work |
 | `h` | Show hints |
-| `n` | Next item (an exercise must pass first) |
+| `n` | Mark this item as done and go to the next one (an exercise must pass first) |
 | `s` | Skip this exercise if you already know it |
 | `p` | Previous item |
 | `c` | Open the full curriculum in your browser |

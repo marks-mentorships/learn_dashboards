@@ -53,7 +53,7 @@ The keys in tab 1. Type the letter, then press **Enter**.
 | `l` | Open the lesson in your browser |
 | `h` | Show hints |
 | `v` | Check your work |
-| `n` | Next item (an exercise must pass first) |
+| `n` | Mark this item as done and go to the next one (an exercise must pass first) |
 | `s` | Skip an exercise you already know |
 | `p` | Previous item |
 | `c` | Open the full curriculum |

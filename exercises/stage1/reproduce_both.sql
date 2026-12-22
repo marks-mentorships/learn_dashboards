@@ -5,7 +5,8 @@
 --   sales_revenue       paid and pending bookings
 -- Both are for bookings created from 2026-03-01 to 2026-03-31, both days included.
 --
--- Run it with: python run_sql.py exercises/stage1/reproduce_both.sql
+-- Run it:  python run_sql.py exercises/stage1/reproduce_both.sql
+-- Check it: save, then press v in the course tab.
 
 SELECT
     sum(amount) AS marketing_revenue,  -- TODO: count paid bookings only

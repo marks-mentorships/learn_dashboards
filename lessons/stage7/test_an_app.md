@@ -75,6 +75,14 @@ def test_da_nang():
 
 This test passes. `.select()` only sets the value. **Without `.run()` nothing happens**, and you still read the old page. You normally write both together: `.select("Da Nang").run()`.
 
+To read the choices of a selectbox, use `options`. It is a list of texts. After a run of `apps/revenue_app.py`, `at.selectbox(key="city").options` is:
+
+```
+['All cities', 'Da Lat', 'Da Nang', 'Hanoi', 'Ho Chi Minh City', 'Hoi An', 'Hue']
+```
+
+You can loop over it as over any other list.
+
 ## An app error does not fail your test by itself
 
 When the app crashes, AppTest does not raise the error in your test. It stores it in `at.exception`. Everything drawn before the crash is still on the page.

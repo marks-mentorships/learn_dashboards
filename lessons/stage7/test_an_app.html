@@ -81,6 +81,10 @@ def test_da_nang():
     assert at.metric[0].value == &quot;$316,520&quot;
 </code></pre>
 <p>This test passes. <code>.select()</code> only sets the value. <strong>Without <code>.run()</code> nothing happens</strong>, and you still read the old page. You normally write both together: <code>.select("Da Nang").run()</code>.</p>
+<p>To read the choices of a selectbox, use <code>options</code>. It is a list of texts. After a run of <code>apps/revenue_app.py</code>, <code>at.selectbox(key="city").options</code> is:</p>
+<pre><code>['All cities', 'Da Lat', 'Da Nang', 'Hanoi', 'Ho Chi Minh City', 'Hoi An', 'Hue']
+</code></pre>
+<p>You can loop over it as over any other list.</p>
 <h2>An app error does not fail your test by itself</h2>
 <p>When the app crashes, AppTest does not raise the error in your test. It stores it in <code>at.exception</code>. Everything drawn before the crash is still on the page.</p>
 <p>Save this as <code>crash_app.py</code>:</p>

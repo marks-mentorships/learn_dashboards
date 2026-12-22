@@ -610,6 +610,8 @@ def largest_first(channel, data):
 ```sql scaffold
 -- Build the practice database, then count the bookings by status.
 --
+-- In fct_bookings, each row is one booking. The status column says paid, pending or cancelled.
+--
 -- 1. Open a second terminal tab in the course folder, with the virtual environment active.
 -- 2. Build the database:         python data/build.py
 -- 3. Run this file:              python run_sql.py exercises/stage0/build_data.sql
@@ -753,7 +755,8 @@ def test_number_comes_from_the_database(tmp_path):
 --   sales_revenue       paid and pending bookings
 -- Both are for bookings created from 2026-03-01 to 2026-03-31, both days included.
 --
--- Run it with: python run_sql.py exercises/stage1/reproduce_both.sql
+-- Run it:  python run_sql.py exercises/stage1/reproduce_both.sql
+-- Check it: save, then press v in the course tab.
 
 SELECT
     sum(amount) AS marketing_revenue,  -- TODO: count paid bookings only
@@ -859,6 +862,7 @@ def test_gap_by_status(kind):
 #
 # Fill in every TODO. The checker builds this query from your card and runs it:
 #   SELECT <expression> FROM <table> WHERE (<filter>) AND <time_column> BETWEEN ... AND ...
+# filter: a SQL condition, without the word WHERE.
 # description: one full sentence that says which statuses are left out.
 # owner: the person to ask. Use An.
 #
@@ -907,6 +911,8 @@ def card():
     for field in FIELDS:
         if not str(spec.get(field) or "").strip() or "TODO" in str(spec[field]):
             pytest.fail(f"Fill in `{field}`.")
+    if str(spec["filter"]).lower().startswith("where"):
+        pytest.fail("Write `filter` without the word WHERE. The checker adds it.")
     return spec
 
 
@@ -3152,7 +3158,7 @@ def test_wrong_days(kind):
 ### `test_an_app` — lesson — Test an app without a browser
 
 **Goal.** Drive a Streamlit app from Python.
-**Outline.** 1. *AppTest* runs an app in memory: `from streamlit.testing.v1 import AppTest`, then `at = AppTest.from_file("app.py", default_timeout=30).run()`. 2. *Read the page*: `at.metric[0].value`, `at.title[0].value`, `at.dataframe[0].value`. 3. *Act like a user*: `at.selectbox(key="city").select("Hanoi").run()`. Without `.run()` nothing happens. 4. *An error in the app does not fail your test.* It lands in `at.exception`, so check `assert not at.exception` after each run. Reading an element that was never drawn, such as `at.metric[0]`, raises `IndexError`. `from_file` resolves a relative path from the folder of the calling file. 5. *What to test*: the page opens, the key number is right, a filter changes the number, every option works. 6. *Limits*: AppTest does not draw the page. It has no `at.altair_chart`, and it cannot tell you that a chart is ugly.
+**Outline.** 1. *AppTest* runs an app in memory: `from streamlit.testing.v1 import AppTest`, then `at = AppTest.from_file("app.py", default_timeout=30).run()`. 2. *Read the page*: `at.metric[0].value`, `at.title[0].value`, `at.dataframe[0].value`. 3. *Act like a user*: `at.selectbox(key="city").select("Hanoi").run()`. Without `.run()` nothing happens. `at.selectbox(key="city").options` is the list of choices. 4. *An error in the app does not fail your test.* It lands in `at.exception`, so check `assert not at.exception` after each run. Reading an element that was never drawn, such as `at.metric[0]`, raises `IndexError`. `from_file` resolves a relative path from the folder of the calling file. 5. *What to test*: the page opens, the key number is right, a filter changes the number, every option works. 6. *Limits*: AppTest does not draw the page. It has no `at.altair_chart`, and it cannot tell you that a chart is ugly.
 **Diagram.** A test script on the left with three arrows to a headless app: run, select, read.
 **Worked example.** A test for `exercises/stage0/hello_app.py` (it needs that exercise finished): title `Homestay`, metric `120`.
 

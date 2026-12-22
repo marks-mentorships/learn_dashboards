@@ -2,6 +2,7 @@
 #
 # Fill in every TODO. The checker builds this query from your card and runs it:
 #   SELECT <expression> FROM <table> WHERE (<filter>) AND <time_column> BETWEEN ... AND ...
+# filter: a SQL condition, without the word WHERE.
 # description: one full sentence that says which statuses are left out.
 # owner: the person to ask. Use An.
 #

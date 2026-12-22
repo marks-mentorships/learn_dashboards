@@ -68,7 +68,7 @@ questions:
     answer: b
     explanation: |
       A booking is `paid`, `pending` or `cancelled`. Whether pending money counts as revenue is the argument of Stage 1.
-    related_item: build_data
+    related_item: meet_the_tables
 
   - id: stage0_06
     difficulty: easy

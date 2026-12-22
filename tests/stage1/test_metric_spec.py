@@ -10,6 +10,8 @@ def card():
     for field in FIELDS:
         if not str(spec.get(field) or "").strip() or "TODO" in str(spec[field]):
             pytest.fail(f"Fill in `{field}`.")
+    if str(spec["filter"]).lower().startswith("where"):
+        pytest.fail("Write `filter` without the word WHERE. The checker adds it.")
     return spec
 
 
