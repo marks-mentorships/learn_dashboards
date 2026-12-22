@@ -1461,7 +1461,7 @@ def test_channel_values(field, month):
     if not isinstance(got, (int, float)) or abs(got - want) > 0.0002:
         pytest.fail(f"`{field}` must be paid bookings / visits for your channel, as a share with four decimals.")
 ```
-**Hints.** 1. Work out the change in percent for each branch: (February - January) / January. One of them stands out. 2. Take your tree query and add `channel` to both `WITH` steps and to the join. 3. The branch is `conversion`. By channel, direct, partner and search barely move. Social goes from 0.0326 to about 40% of that. Compute the February value yourself.
+**Hints.** 1. Work out the change in percent for each branch: (February - January) / January. One of them stands out. 2. In a query with two `WITH` steps, add `channel` to both steps and to the join. 3. The branch is `conversion`. By channel, direct, partner and search barely move. Social goes from 0.0326 to less than half of that. Compute the February value yourself.
 
 ### `guardrails` — lesson — Input metrics, output metrics and guardrails
 
