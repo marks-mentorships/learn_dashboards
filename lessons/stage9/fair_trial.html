@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Run a fair trial</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Run a fair trial</h1>
+<p>The team has four tools to try. Their names are made up: Lotus, Bamboo, Pebble and Harbor. A <strong>trial</strong> is a short test of each tool before you pay for one. It is fair when every tool gets the same task and the same rules.</p>
+<p><img alt="A score table for four tools sorted by total: Harbor 22, Pebble 18, Lotus 17, Bamboo 16. The Pebble row is crossed out because it scored 0 on the modeling layer, a must-have." src="../../images/stage9/fair_trial/01_score_table.png" /></p>
+<h2>Write the weights before the demos</h2>
+<p>A <strong>weight</strong> says how much one question counts. The team agrees on the weights first. If you choose them after the demos, you can move them until your favorite wins.</p>
+<p>The weights are in the table <code>tool_weights</code>:</p>
+<pre><code class="language-sql">SELECT question, weight FROM tool_weights;
+</code></pre>
+<pre><code class="language-text">┌─────────────────────────┬────────┐
+│        question         │ weight │
+│         varchar         │ int64  │
+├─────────────────────────┼────────┤
+│ speaks_sql              │      2 │
+│ data_stays_in_warehouse │      1 │
+│ team_can_run_it         │      2 │
+│ modeling_layer          │      2 │
+│ fits_elt                │      1 │
+└─────────────────────────┴────────┘
+</code></pre>
+<h2>Must-haves are not weights</h2>
+<p>A <strong>must-have</strong> is a condition a tool has to meet. A tool that fails one is out, whatever its total.</p>
+<p><code>modeling_layer</code> is this team&rsquo;s must-have. Its weight is 2, the same as two other questions. The weight alone does not make it the most important one. The must-have rule does: a high score elsewhere cannot make up for a 0 here.</p>
+<p>In the picture, Pebble has the second-best total. It is still out.</p>
+<h2>Same task for all</h2>
+<p>Give each tool the same job: rebuild the Stage 8 page, with:</p>
+<ul>
+<li>The paid revenue definition.</li>
+<li>A city filter.</li>
+<li>A freshness note.</li>
+</ul>
+<p>If each vendor shows its own demo, you compare demos, not tools.</p>
+<h2>Ask two readers</h2>
+<p>Builders judge how easy it is to build. Readers judge whether they can find and trust a number. Ask two people who will only read, such as Hoa and Bao, not only the builders.</p>
+<h2>Count the cost of leaving</h2>
+<p>One day you may change tools. Can you export the definitions and the queries as text? If not, you have to write them all again.</p>
+<h2>Worked example</h2>
+<p>Work out Bamboo&rsquo;s <strong>weighted score</strong> by hand: multiply each score by the question&rsquo;s weight, then add the results. Each score goes from 0 to 3.</p>
+<pre><code class="language-sql">SELECT question, score FROM tool_scores WHERE tool = 'Bamboo';
+</code></pre>
+<pre><code class="language-text">┌─────────────────────────┬───────┐
+│        question         │ score │
+│         varchar         │ int64 │
+├─────────────────────────┼───────┤
+│ speaks_sql              │     2 │
+│ data_stays_in_warehouse │     1 │
+│ team_can_run_it         │     3 │
+│ modeling_layer          │     2 │
+│ fits_elt                │     1 │
+└─────────────────────────┴───────┘
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Score</th>
+<th>Weight</th>
+<th>Score times weight</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>speaks_sql</code></td>
+<td>2</td>
+<td>2</td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>data_stays_in_warehouse</code></td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>team_can_run_it</code></td>
+<td>3</td>
+<td>2</td>
+<td>6</td>
+</tr>
+<tr>
+<td><code>modeling_layer</code></td>
+<td>2</td>
+<td>2</td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>fits_elt</code></td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td></td>
+<td></td>
+<td><strong>16</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Bamboo scored more than 0 on <code>modeling_layer</code>, so it stays in. The exercise does the same for all four tools with one query. Run your file from the course folder, then press <code>v</code> to check it:</p>
+<pre><code class="language-bash">python run_sql.py exercises/stage9/score_tools.sql
+</code></pre>
+<h2>Where to go next</h2>
+<p>The capstone course is the next step. There you build the whole path from the app database to a dashboard.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li>Setting the weights after the demos.</li>
+<li>Treating a must-have as a large weight. A large total can still hide a 0.</li>
+<li>Dropping only the failed row instead of the whole tool.</li>
+<li>Letting only builders try the tools.</li>
+<li>Forgetting to ask how you would leave.</li>
+</ul>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

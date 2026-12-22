@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Five questions for any BI tool</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Five questions for any BI tool</h1>
+<p>Linh asks: should we buy a tool, or keep our own app? A demo always looks good. Judge a tool by how it fits your team, not by its demo.</p>
+<p>A <strong>BI (business intelligence) tool</strong> is a product that lets people read, filter and share data without writing an app. Hoa opens it and builds her own chart. Nobody writes Python for her.</p>
+<p><img alt="A clipboard with five ticked boxes is held next to a screen labelled &quot;any BI tool&quot;: speaks SQL, data stays put, team can run it, modeling layer (highlighted), fits ELT." src="../../images/stage9/five_questions/01_checklist.png" /></p>
+<h2>The five questions</h2>
+<p>A <strong>warehouse</strong> is the database that holds the company&rsquo;s data for analysis. In this course the DuckDB file plays that part.</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Question</th>
+<th>What to watch for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>speaks_sql</code></td>
+<td>Does it speak SQL to our warehouse?</td>
+<td>Can you read the query behind a chart, and run it yourself?</td>
+</tr>
+<tr>
+<td><code>data_stays_in_warehouse</code></td>
+<td>Where does the data live?</td>
+<td>Queried in place, or copied into the tool? A copy is called an <strong>extract</strong>, and it can be old.</td>
+</tr>
+<tr>
+<td><code>team_can_run_it</code></td>
+<td>Who does the work?</td>
+<td>Analysts, engineers or everyone? Do you have those people?</td>
+</tr>
+<tr>
+<td><code>modeling_layer</code></td>
+<td>Does it have a modeling layer?</td>
+<td>A <strong>modeling layer</strong> is the part of a tool where a metric is defined once, for every chart to use. It is also called a semantic layer.</td>
+</tr>
+<tr>
+<td><code>fits_elt</code></td>
+<td>Was it built for ETL or ELT?</td>
+<td>See below.</td>
+</tr>
+</tbody>
+</table>
+<p>The names in the first column are used in the exercises.</p>
+<p><strong>ETL</strong> means extract, transform, load: clean the data first, then load small, finished files. <strong>ELT</strong> means extract, load, transform: load everything, then clean it inside the warehouse with SQL. A tool built for ETL expects small, clean extracts. A team that works the ELT way has large tables in the warehouse and wants the tool to query them there.</p>
+<h2>Why the fourth question matters most</h2>
+<p>Without a modeling layer, each person writes the definition again in each chart. Hoa counts pending bookings. Bao does not. You are back to two numbers called Revenue.</p>
+<p>This matters so much that the team treats it as a <strong>must-have</strong>: a tool without it is out. The next lesson shows how that works.</p>
+<h2>When a Streamlit app is enough</h2>
+<p>A Streamlit app is often enough when you have:</p>
+<ul>
+<li>A few pages.</li>
+<li>A team that writes Python.</li>
+<li>An unusual interaction that a ready-made tool does not offer.</li>
+</ul>
+<p>It is often not enough when you have:</p>
+<ul>
+<li>Many readers who want to build their own charts.</li>
+<li><strong>Row-level permissions</strong>: each reader may see only some rows. In Streamlit you have to build this yourself.</li>
+<li>Scheduled emails. You have to build this yourself too.</li>
+</ul>
+<h2>Worked example</h2>
+<p>Here are the five questions, answered for the app from Stage 8:</p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer for our app</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Speaks SQL?</td>
+<td>Yes. Every number comes from a SQL query that you can read.</td>
+</tr>
+<tr>
+<td>Where does the data live?</td>
+<td>In the DuckDB file. The app queries it and keeps each result for up to 10 minutes (<code>ttl=600</code>).</td>
+</tr>
+<tr>
+<td>Who does the work?</td>
+<td>Someone who writes Python. Hoa cannot add a chart alone.</td>
+</tr>
+<tr>
+<td>Modeling layer?</td>
+<td>None of its own. The course used <code>metrics.yml</code> for the definition text and one shared SQL string, <code>PAID</code>, for the filter.</td>
+</tr>
+<tr>
+<td>ETL or ELT?</td>
+<td>Fits ELT: the tables are already in the database, and the app queries them there.</td>
+</tr>
+</tbody>
+</table>
+<p>The app passes some questions and not others. That is normal. Which answers are good enough depends on the team.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li>Choosing from the demo. The demo uses clean data and a person who knows the tool well.</li>
+<li>Asking only &ldquo;can it draw this chart?&rdquo;. Almost every tool can.</li>
+<li>Forgetting the people. A tool that only one engineer can change stops when she is away.</li>
+<li>Thinking a shared title means a shared definition. Two charts called Revenue can count different rows.</li>
+</ul>
+<p>The next exercise is a file of complaints. Name the question that would have caught each one, using the names in the first column. Press <code>v</code> to check your answers.</p>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

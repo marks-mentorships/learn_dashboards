@@ -1,0 +1,113 @@
+topic: stage9
+questions:
+  - id: stage9_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: "A team asks, \"Can a metric be defined once and used by every chart?\" Which of the five questions is this?"
+    options:
+      a: "Whether it speaks SQL to the warehouse"
+      b: "Whether the data is queried in place"
+      c: "Whether it has a modeling layer"
+      d: "Whether it was built for ETL or ELT"
+    answer: c
+    explanation: |
+      A modeling layer is where a metric is defined once. The other questions are about the query language, where the data lives and the order of loading and transforming.
+    related_item: five_questions
+
+  - id: stage9_02
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Why does the team treat the modeling layer as the question that matters most?"
+    options:
+      a: "Without it, people define a metric twice"
+      b: "Without it, the tool cannot draw any charts"
+      c: "Without it, the data must be copied out daily"
+      d: "Without it, nobody can sign in to the tool"
+    answer: a
+    explanation: |
+      Each chart then carries its own copy of the definition, and the copies drift apart. That is how marketing and sales got two revenues.
+    related_item: five_questions
+
+  - id: stage9_03
+    difficulty: easy
+    type: multiple_choice
+    prompt: "A tool copies the data into itself once a night. What is the main risk?"
+    options:
+      a: "The warehouse deletes the rows that were copied"
+      b: "SQL stops working on the original tables"
+      c: "Every metric is then defined exactly once"
+      d: "Readers may see numbers that are out of date"
+    answer: d
+    explanation: |
+      An extract is a copy from an earlier moment. The warehouse can already be right while the tool still shows the old number.
+    related_item: five_questions
+
+  - id: stage9_04
+    difficulty: medium
+    type: multiple_choice
+    prompt: "In which case is a Streamlit app most likely to be enough?"
+    options:
+      a: "Hundreds of readers who each build their own charts"
+      b: "A few pages, built by a team that writes Python"
+      c: "Each reader may see only their own region's rows"
+      d: "Weekly emails with charts, sent with no code"
+    answer: b
+    explanation: |
+      Streamlit suits a few pages and a team that writes Python. Self-made charts, row-level permissions and scheduled emails are work you would have to build yourself.
+    related_item: five_questions
+
+  - id: stage9_05
+    difficulty: easy
+    type: multiple_choice
+    prompt: "A tool has the second-best total score but scores 0 on a must-have. What happens to it?"
+    options:
+      a: "It is out of the running"
+      b: "It stays second, with a note added"
+      c: "Its must-have weight is lowered"
+      d: "It gets a second demo to decide"
+    answer: a
+    explanation: |
+      A must-have is a condition, not a weight. Points on other questions cannot make up for failing it.
+    related_item: score_tools
+
+  - id: stage9_06
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Why should the team write the weights before it sees the demos?"
+    options:
+      a: "So the vendors can tune the demo to them"
+      b: "So each tool can be given a different task"
+      c: "So the readers do not need to try the tools"
+      d: "So a favorite demo cannot move the weights"
+    answer: d
+    explanation: |
+      If the weights are chosen afterwards, they can be moved until the tool people liked best comes first.
+    related_item: fair_trial
+
+  - id: stage9_07
+    difficulty: easy
+    type: multiple_choice
+    prompt: "Which plan gives a fair trial?"
+    options:
+      a: "Each vendor shows its best demo"
+      b: "Each tool rebuilds the same page"
+      c: "Each builder picks their own task"
+      d: "Each tool is tried on new data"
+    answer: b
+    explanation: |
+      With the same task, such as the Stage 8 page with paid revenue, a city filter and a freshness note, the difference you see comes from the tool.
+    related_item: fair_trial
+
+  - id: stage9_08
+    difficulty: medium
+    type: multiple_choice
+    prompt: "What should you check to judge the cost of leaving a tool?"
+    options:
+      a: "If the tool offers a dark color theme for charts"
+      b: "If the demo finished ahead of the planned time"
+      c: "If you can export definitions and queries"
+      d: "If you can add the company logo to every chart"
+    answer: c
+    explanation: |
+      If definitions and queries cannot leave the tool as text, a move means writing them all again.
+    related_item: fair_trial
