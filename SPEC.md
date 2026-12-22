@@ -64,7 +64,7 @@ Installed and tested together on 2026-12-22, macOS arm64:
 | pandas | `==3.1.2` | Streamlit 1.69 accepts pandas below 4 |
 | altair | `==6.4.0` | Streamlit 1.69 accepts altair below 7 |
 | pyyaml, pytest | `>=6.0`, `>=8.0` | 6.0.5 and 9.2.0 tested |
-| the shared engine | set by the builder | the git tag of `learn_engine` |
+| learn-engine | git tag `v0.1.1` | |
 
 Pin the first four exactly in `pyproject.toml`: the checks read Streamlit's chart messages and metric colors, which are not a public API. pyarrow arrives with Streamlit (26.0.1 tested).
 
@@ -79,7 +79,7 @@ Behaviour of these versions that shapes the content. All of it was observed, not
 
 ## Prerequisites (`requires:`)
 
-`curriculum.yaml` has a top-level `requires:` block: Python 3.11 or newer, `uv`, port 8501 free. No Docker, no account, no network after installation. The current loader ignores the block; the engine's `doctor` command is meant to read it. Adjust the keys if the engine settles on another shape.
+`curriculum.yaml` has a top-level `requires:` block: Python 3.11 or newer, `uv`, port 8501 free. No Docker, no account, no network after installation. `dashboards-learn doctor` checks it.
 
 ## Dataset
 
@@ -327,13 +327,13 @@ st.metric("Paid revenue", f"${row['revenue']:,.0f}")
 st.metric("Paid bookings", f"{row['bookings']:,.0f}")
 ```
 
-`.gitignore` must contain `.venv/`, `__pycache__/`, `*.egg-info/`, `.pytest_cache/`, `node_modules/`, `data/*.duckdb`, `scratch.sql`, `progress.txt` and `curriculum.html`.
+`.gitignore` must contain `.venv/`, `__pycache__/`, `*.egg-info/`, `.pytest_cache/`, `node_modules`, `data/*.duckdb`, `data/*.duckdb.wal`, `scratch.sql`, `progress.txt`, `curriculum.html` and `certificate.html`.
 
 ## Verifier
 
 Every exercise uses `verifier: dashboard` and names a pytest file in `test:`. There is one verifier class.
 
-**`DashboardVerifier`** (`verifier/dashboard.py`) extends the engine's `LocalVerifier`. For `.py` files it is the same: `ast.parse`, then pytest. For `.sql` files the syntax step is `duckdb.extract_statements`, and for `.yml` files `yaml.safe_load`, because `LocalVerifier` parses everything as Python. The code below was tested with the copy of `LocalVerifier` in `learn_snowflake/verifier/local.py`. When the engine package exists, change the two relative imports to its paths and check that the four underscore names still exist there.
+**`DashboardVerifier`** (`verifier/dashboard.py`) extends the engine's `LocalVerifier`. For `.py` files it is the same: `ast.parse`, then pytest. For `.sql` files the syntax step is `duckdb.extract_statements`, and for `.yml` files `yaml.safe_load`, because `LocalVerifier` parses everything as Python. It uses the public functions of `learn_engine.verifiers.local` (engine v0.1.1).
 
 ```python file=verifier/dashboard.py
 """DashboardVerifier: a syntax check that fits the file type, then the item's pytest file.
@@ -346,16 +346,14 @@ from pathlib import Path
 
 import duckdb
 import yaml
-
-from .base import VerifyResult
-from .local import LocalVerifier, _collection_error, _find_test_relative, _parse_pytest_output, _run_pytest_raw
-from .base import TestResult
+from learn_engine import LocalVerifier, TestResult, VerifyResult, find_item_spec
+from learn_engine.verifiers.local import collection_error, parse_pytest_output, run_pytest
 
 
 def _syntax_error(path: Path) -> str:
     """Return a one-line error, or an empty string when the file parses."""
     try:
-        text = path.read_text()
+        text = path.read_text(encoding="utf-8")
         if path.suffix == ".sql":
             if not duckdb.extract_statements(text):
                 return "The file has no SQL statement yet."
@@ -372,12 +370,15 @@ class DashboardVerifier(LocalVerifier):
             return super().verify(exercise_path)
         error = _syntax_error(Path(exercise_path))
         if error:
-            return VerifyResult(exercise_path=exercise_path, syntax_ok=False, syntax_error=error)
-        output = _run_pytest_raw(_find_test_relative(exercise_path))
-        tests, extra = _parse_pytest_output(output)
-        if not tests:
-            tests = [TestResult("tests", False, _collection_error(output) or "pytest collected no tests")]
-        return VerifyResult(exercise_path=exercise_path, syntax_ok=True, tests=tests, extra=extra)
+            return VerifyResult(exercise_path, False, error)
+        test = (find_item_spec(self.root, exercise_path) or {}).get("test")
+        if not test:
+            return VerifyResult(exercise_path, True, "No test file found for this exercise in curriculum.yaml")
+        output, code = run_pytest(self.root, test, timeout=self.timeout)
+        tests, extra = parse_pytest_output(output)
+        if not tests or (code != 0 and all(t.passed for t in tests)):  # pytest died before or between tests
+            tests.append(TestResult("tests", False, collection_error(output) or f"pytest stopped with exit code {code}"))
+        return VerifyResult(exercise_path, True, tests=tests, extra=extra)
 ```
 
 **`verifier/checks.py`** holds the helpers the tests share. It is not a verifier.

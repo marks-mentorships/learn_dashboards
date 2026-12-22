@@ -1,0 +1,13 @@
+metrics:
+  - label: Paid revenue
+    description: Sum of amount for bookings with status paid, by booking date. Pending and cancelled bookings are left out.
+    owner: An
+    unit: USD
+  - label: Paid bookings
+    description: Number of bookings with status paid, by booking date.
+    owner: An
+    unit: bookings
+  - label: Average booking value
+    description: Paid revenue divided by paid bookings for the same period.
+    owner: Hoa
+    unit: USD per booking

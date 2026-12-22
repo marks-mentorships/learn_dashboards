@@ -1,0 +1,22 @@
+# Each line is something people said a year after buying a BI tool.
+# Write the question that would have caught the problem. Use each one once:
+#   speaks_sql                does it speak SQL to our warehouse?
+#   data_stays_in_warehouse   is the data queried in place, not copied?
+#   team_can_run_it           can the people we have do the work?
+#   modeling_layer            can we define a metric once?
+#   fits_elt                  does it work on raw tables transformed in the warehouse?
+
+# "Marketing and sales both have a chart called Revenue. They show 1.20M and 1.35M."
+two_revenues: TODO
+
+# "The numbers in the tool are from yesterday's extract. The warehouse is already right."
+stale_copy: TODO
+
+# "Only one engineer can change a chart, and she is on holiday."
+one_engineer: TODO
+
+# "We cannot see or reuse the queries. The tool has its own language and hides them."
+hidden_queries: TODO
+
+# "It wants small, clean files prepared before loading. We load everything first and clean it later."
+clean_files_first: TODO

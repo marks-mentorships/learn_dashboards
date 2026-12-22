@@ -1,0 +1,15 @@
+# The team agreed: revenue means paid bookings only, by booking date.
+#
+# Fill in every TODO. The checker builds this query from your card and runs it:
+#   SELECT <expression> FROM <table> WHERE (<filter>) AND <time_column> BETWEEN ... AND ...
+# description: one full sentence that says which statuses are left out.
+# owner: the person to ask. Use An.
+
+name: paid_revenue
+description: TODO
+expression: sum(amount)
+table: fct_bookings
+filter: TODO
+time_column: TODO
+unit: USD
+owner: TODO

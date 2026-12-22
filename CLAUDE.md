@@ -4,7 +4,7 @@ A terminal course about metrics and dashboards (`dashboards-learn`). It runs on 
 
 `SPEC.md` is the design record. Read the parts "Versions", "Dataset" and "Verifier" and your own stage before you write anything. Its code has been run: copy it, do not retype it. The script at the top of `SPEC.md` extracts every code block into place.
 
-The engine (menu, progress, quiz, `LocalVerifier`) is the shared `learn_engine` package. This repo holds only content, `data/`, `verifier/dashboard.py` and `verifier/checks.py`.
+The engine (menu, progress, quiz, `LocalVerifier`) is the shared `learn_engine` package, pinned to a git tag in `pyproject.toml`. This repo holds only content, `data/`, `verifier/dashboard.py` and `verifier/checks.py`.
 
 ## Files for one item
 
@@ -20,7 +20,7 @@ The engine (menu, progress, quiz, `LocalVerifier`) is the shared `learn_engine` 
 | Quiz | `quiz/stageN.yaml`, attached to the stage's last item |
 | Drawings | `drawings/src/stageN/<lesson id>/NN_name.js`, rendered to `images/stageN/<lesson id>/NN_name.png` |
 
-After writing Markdown, build the HTML: `uv run python build_lessons.py lessons/stageN/<id>.md`. Never edit `.html` by hand.
+Commit every one of these, including the built `.html` and `.png`. The commands are in [Building lessons and drawings](#building-lessons-and-drawings). Terms are defined in `GLOSSARY.md`.
 
 ## Writing style
 
@@ -62,16 +62,44 @@ Every exercise has `verifier: dashboard`. `DashboardVerifier` checks the syntax 
 
 8 questions for each stage, one for each quiz topic in `SPEC.md`. `multiple_choice` with options `a` to `d`, or True/False, with an `explanation` and a `related_item` that names an item id from the stage. Copy the format of `learn_git_github/quiz/stage1.yaml`. Keep the options similar in length: the right one must not be the longest. Spread the right answers over a, b, c and d.
 
-## Drawings
+The engine shuffles the options. In an explanation, name an option by what it says, never by its position, and never write "all of the above".
 
-Load the `draw-like-me` skill and follow its style. Copy the pipeline (`drawings/render.py`, `drawings/helpers.js`, `drawings/package.json`, `drawings/package-lock.json`) from `learn_git_github`.
+## Building lessons and drawings
 
+Run everything from the repo root, on your own files only. Without a file name, both tools rebuild every stage.
+
+```bash
+# one page: lessons/stage1/metrics_drift.md becomes lessons/stage1/metrics_drift.html
+env -u VIRTUAL_ENV uv run python build_lessons.py lessons/stage1/metrics_drift.md
+
+# one drawing: needs Node 22 and drawings/node_modules
+~/.nvm/versions/node/v22.23.2/bin/node drawings/render.mjs drawings/src/stage1/metrics_drift/01_two_dashboards.js
+
+# check your stage
+env -u VIRTUAL_ENV uv run pytest -q tests/engine/test_course_files.py -k stage1
+```
+
+If `drawings/node_modules` is missing: `cd drawings && npm ci && npx playwright install chromium-headless-shell`.
+
+**Names.** The Markdown source sits next to the page it becomes. Edit the `.md`, never the `.html`. The folder and file name of a drawing decide where the picture goes:
+
+| Source | Picture |
+|---|---|
+| `drawings/src/stageN/<lesson id>/NN_name.js` | `images/stageN/<lesson id>/NN_name.png` |
+
+`NN` is `01`, `02` and so on, in page order. Link a picture as `![alt text that describes the picture](../../images/stageN/<lesson id>/NN_name.png)`.
+
+**The drawing file.** The first line is `// size: 2000x900` (width 2000, height 800 to 1200). The second is `// Reader gets: <what the reader should understand>`. The rest is JavaScript, and the last line is `signature();`. Copy the shape of `drawings/src/stage0/welcome/01_table_to_dashboard.js`. The helpers are at the top of `drawings/render.mjs`: `rect ell line curve arrow highlight text lines cyl frame person signature`, and the colors `INK GREY BLUE VIOLET`. The browser owns some names: a top-level `const top` or `const location` stops the drawing with a JS ERROR. So does reusing a helper's name.
+
+**Style.** Follow the `draw-like-me` skill.
+
+- Black ink on white, rough.js lines and the handwriting font. No logos, icons, gradients or shadows.
 - One drawing for each lesson, the one described under **Diagram** in `SPEC.md`. Add another only when the text needs it.
-- The first line is `// size: 2000x900` (800 to 1200 high). The second is a comment that says what the reader should understand. End with `signature();`.
-- Draw real data: the table rows, numbers and column names from the practice database.
-- One or two violet highlights and at most one blue accent.
-- Render with `uv run python drawings/render.py <file>`, then open the PNG. Fix cut or overlapping text and wrong data, and render again until it is clean.
-- Link it as `![alt text that describes the picture](../../images/stageN/<id>/NN_name.png)`.
+- Draw real data: rows, numbers and column names from the practice database.
+- At most one violet `highlight()`, behind the thing to see first, drawn before the ink. At most one `BLUE` accent.
+- Pages show pictures about 812 pixels wide, so text is 34 or larger, and code is 36 or larger.
+- Write labels in lowercase sentence case. Names from code keep their case.
+- Open the PNG after each render. Fix cut or overlapping text and wrong data, and render again until it is clean.
 
 ## Tests
 
@@ -81,13 +109,24 @@ uv run pytest                            # tests/engine: solutions, scaffolds, c
 uv run pytest tests/stage2/test_missing_days.py    # one check, on the current exercise file
 ```
 
-- `tests/engine/test_solutions.py`: scaffold fails, wrong answer fails, solution passes, for every exercise.
-- `tests/engine/test_course_files.py`: pages exist and are built, 3 hints, originals equal exercises, drawings resolve and have alt text, quizzes have 8 questions and varied answers.
+- `tests/engine/test_solutions.py`: scaffold fails, wrong answer fails, solution passes, for every exercise, in a temporary copy. Use `-k stage2` for one stage.
+- `tests/engine/test_course_files.py`: pages exist and are built, 3 hints, originals equal exercises, drawings resolve and have alt text, quizzes have 8 questions and varied answers. Also takes `-k stage2`.
+- `uv run dashboards-learn lint`: files and curriculum agree, and no quiz gives its answers away by length.
 
 If you change `data/build.py`, every number in `SPEC.md` and in the lessons changes. Avoid it. If you must, update them all.
 
 ## Rules for agents working in parallel
 
 - Touch only your own stage's files. Do not edit `curriculum.yaml` ids or order, `data/`, `metrics/`, `apps/`, `verifier/` or `run_sql.py`. If one of them blocks you, say so in your report.
+- Never solve an exercise in the shared `exercises/` folder, and never run `dashboards-learn` there: `progress.txt` and `data/homestay.duckdb` are shared, and `run_sql.py` opens the database for writing. To run SQL, apps or the course, work in your own copy:
+
+  ```bash
+  rsync -a --exclude .git --exclude .venv --exclude node_modules ./ <your scratch folder>/course/
+  cd <your scratch folder>/course && export PYTHONPATH=$PWD
+  PY=<repo>/.venv/bin/python
+  $PY data/build.py
+  $PY run_sql.py tests/solutions/stage1/reproduce_both.sql
+  $PY -m streamlit run apps/revenue_app.py --server.headless true --server.port 86NN   # NN: your stage number
+  ```
 - Do not commit, push or open pull requests unless your task says so.
 - Stop every Streamlit server you start.

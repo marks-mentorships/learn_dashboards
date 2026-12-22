@@ -1,0 +1,20 @@
+# Write one chart type for each request. Use each type once:
+#   line, bar, stacked bar, scatter, histogram, single number
+
+# Linh: "What is our paid revenue this month?"
+revenue_this_month: TODO
+
+# An: "How did paid revenue change each month since January 2025?"
+revenue_by_month: TODO
+
+# Bao: "Which of our six cities earned the most in March?"
+revenue_by_city: TODO
+
+# Hoa: "In each of the last three months, how was the total split between the four channels?"
+channel_share_by_month: TODO
+
+# Tuan: "Do listings with a higher price per night get fewer bookings?"
+price_and_bookings: TODO
+
+# An: "Are most bookings small, with a few very large ones?"
+booking_amounts: TODO

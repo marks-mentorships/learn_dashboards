@@ -4,8 +4,8 @@
 # Every exercise is checked offline by verifier/dashboard.py, which runs the pytest file in `test:`.
 
 requires:
-  python: ">=3.11"
-  commands: [uv]
+  python: "3.11"
+  uv: true
   ports: [8501]    # streamlit run
 
 stages:

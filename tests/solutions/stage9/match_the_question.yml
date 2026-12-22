@@ -1,0 +1,5 @@
+two_revenues: modeling_layer
+stale_copy: data_stays_in_warehouse
+one_engineer: team_can_run_it
+hidden_queries: speaks_sql
+clean_files_first: fits_elt

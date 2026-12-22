@@ -1,0 +1,14 @@
+# Paid revenue fell from 1,333,160 in January 2026 to 1,020,600 in February 2026. Find out where.
+#
+# 1. Compare visits, conversion and average booking value between the two months (your last
+#    exercise has them). Write the branch with the largest relative change.
+# 2. Split that branch by channel (direct, partner, search, social) for both months.
+#    Write the channel that changed most, and its value in each month.
+#    Write rates as shares with four decimals, for example 0.0123.
+#
+# Use any SQL you like. A scratch file named scratch.sql is ignored by git.
+
+branch: TODO          # visits, conversion or avg_booking_value
+channel: TODO
+january_value: TODO
+february_value: TODO

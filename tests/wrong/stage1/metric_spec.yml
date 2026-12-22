@@ -1,0 +1,8 @@
+name: paid_revenue
+description: Revenue. Pending and cancelled bookings are left out.
+expression: sum(amount)
+table: fct_bookings
+filter: status <> 'cancelled'
+time_column: created_at
+unit: USD
+owner: An

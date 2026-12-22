@@ -1,0 +1,6 @@
+revenue_this_month: single number
+revenue_by_month: bar
+revenue_by_city: line
+channel_share_by_month: stacked bar
+price_and_bookings: scatter
+booking_amounts: histogram
