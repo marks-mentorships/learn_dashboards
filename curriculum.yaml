@@ -1,0 +1,485 @@
+# curriculum.yaml: every lesson and exercise in the dashboards-learn course.
+#
+# What each item teaches, gives, asks and checks: see SPEC.md. How to write one: see CLAUDE.md.
+# Every exercise is checked offline by verifier/dashboard.py, which runs the pytest file in `test:`.
+
+requires:
+  python: ">=3.11"
+  commands: [uv]
+  ports: [8501]    # streamlit run
+
+stages:
+  - id: stage_0_setup
+    title: "Stage 0 — Setup"
+    items:
+      - id: welcome
+        title: "Welcome: from a table to a dashboard people trust"
+        type: lesson
+        file: lessons/stage0/welcome.html
+
+      - id: build_data
+        title: "Build the practice database"
+        type: exercise
+        lesson:   lessons/stage0/welcome.html
+        exercise: exercises/stage0/build_data.sql
+        original: originals/stage0/build_data.sql
+        hints:    hints/stage0/build_data.md
+        test:     tests/stage0/test_build_data.py
+        verifier: dashboard
+
+      - id: meet_the_tables
+        title: "Meet the tables"
+        type: lesson
+        file: lessons/stage0/meet_the_tables.html
+
+      - id: hello_app
+        title: "Your first Streamlit page"
+        type: exercise
+        lesson:   lessons/stage0/meet_the_tables.html
+        exercise: exercises/stage0/hello_app.py
+        original: originals/stage0/hello_app.py
+        hints:    hints/stage0/hello_app.md
+        test:     tests/stage0/test_hello_app.py
+        quiz:     quiz/stage0.yaml
+        verifier: dashboard
+
+  - id: stage_1_one_definition
+    title: "Stage 1 — One metric, one definition"
+    items:
+      - id: metrics_drift
+        title: "Two dashboards, two revenues"
+        type: lesson
+        file: lessons/stage1/metrics_drift.html
+
+      - id: reproduce_both
+        title: "Reproduce both numbers"
+        type: exercise
+        lesson:   lessons/stage1/metrics_drift.html
+        exercise: exercises/stage1/reproduce_both.sql
+        original: originals/stage1/reproduce_both.sql
+        hints:    hints/stage1/reproduce_both.md
+        test:     tests/stage1/test_reproduce_both.py
+        verifier: dashboard
+
+      - id: explain_the_gap
+        title: "Explain the gap"
+        type: exercise
+        lesson:   lessons/stage1/metrics_drift.html
+        exercise: exercises/stage1/explain_the_gap.sql
+        original: originals/stage1/explain_the_gap.sql
+        hints:    hints/stage1/explain_the_gap.md
+        test:     tests/stage1/test_explain_the_gap.py
+        verifier: dashboard
+
+      - id: metric_anatomy
+        title: "The parts of a metric definition"
+        type: lesson
+        file: lessons/stage1/metric_anatomy.html
+
+      - id: metric_spec
+        title: "Write the definition card"
+        type: exercise
+        lesson:   lessons/stage1/metric_anatomy.html
+        exercise: exercises/stage1/metric_spec.yml
+        original: originals/stage1/metric_spec.yml
+        hints:    hints/stage1/metric_spec.md
+        test:     tests/stage1/test_metric_spec.py
+        verifier: dashboard
+
+      - id: define_once
+        title: "Put the definition in one view"
+        type: exercise
+        lesson:   lessons/stage1/metric_anatomy.html
+        exercise: exercises/stage1/define_once.sql
+        original: originals/stage1/define_once.sql
+        hints:    hints/stage1/define_once.md
+        test:     tests/stage1/test_define_once.py
+        quiz:     quiz/stage1.yaml
+        verifier: dashboard
+
+  - id: stage_2_metric_queries
+    title: "Stage 2 — Queries that stay right"
+    items:
+      - id: additive_or_not
+        title: "Three kinds of metric"
+        type: lesson
+        file: lessons/stage2/additive_or_not.html
+
+      - id: average_booking_value
+        title: "Average booking value"
+        type: exercise
+        lesson:   lessons/stage2/additive_or_not.html
+        exercise: exercises/stage2/average_booking_value.sql
+        original: originals/stage2/average_booking_value.sql
+        hints:    hints/stage2/average_booking_value.md
+        test:     tests/stage2/test_average_booking_value.py
+        verifier: dashboard
+
+      - id: conversion_rate
+        title: "Conversion without a fan-out"
+        type: exercise
+        lesson:   lessons/stage2/additive_or_not.html
+        exercise: exercises/stage2/conversion_rate.sql
+        original: originals/stage2/conversion_rate.sql
+        hints:    hints/stage2/conversion_rate.md
+        test:     tests/stage2/test_conversion_rate.py
+        verifier: dashboard
+
+      - id: active_guests
+        title: "Active guests"
+        type: exercise
+        lesson:   lessons/stage2/additive_or_not.html
+        exercise: exercises/stage2/active_guests.sql
+        original: originals/stage2/active_guests.sql
+        hints:    hints/stage2/active_guests.md
+        test:     tests/stage2/test_active_guests.py
+        verifier: dashboard
+
+      - id: compare_periods
+        title: "Compare periods fairly"
+        type: lesson
+        file: lessons/stage2/compare_periods.html
+
+      - id: month_over_month
+        title: "Month over month"
+        type: exercise
+        lesson:   lessons/stage2/compare_periods.html
+        exercise: exercises/stage2/month_over_month.sql
+        original: originals/stage2/month_over_month.sql
+        hints:    hints/stage2/month_over_month.md
+        test:     tests/stage2/test_month_over_month.py
+        verifier: dashboard
+
+      - id: missing_days
+        title: "Show the days with nothing"
+        type: exercise
+        lesson:   lessons/stage2/compare_periods.html
+        exercise: exercises/stage2/missing_days.sql
+        original: originals/stage2/missing_days.sql
+        hints:    hints/stage2/missing_days.md
+        test:     tests/stage2/test_missing_days.py
+        quiz:     quiz/stage2.yaml
+        verifier: dashboard
+
+  - id: stage_3_metric_trees
+    title: "Stage 3 — Metric trees"
+    items:
+      - id: metric_trees
+        title: "Break a metric into branches"
+        type: lesson
+        file: lessons/stage3/metric_trees.html
+
+      - id: build_the_tree
+        title: "Query the tree"
+        type: exercise
+        lesson:   lessons/stage3/metric_trees.html
+        exercise: exercises/stage3/build_the_tree.sql
+        original: originals/stage3/build_the_tree.sql
+        hints:    hints/stage3/build_the_tree.md
+        test:     tests/stage3/test_build_the_tree.py
+        verifier: dashboard
+
+      - id: find_the_branch
+        title: "Find what moved in February"
+        type: exercise
+        lesson:   lessons/stage3/metric_trees.html
+        exercise: exercises/stage3/find_the_branch.yml
+        original: originals/stage3/find_the_branch.yml
+        hints:    hints/stage3/find_the_branch.md
+        test:     tests/stage3/test_find_the_branch.py
+        verifier: dashboard
+
+      - id: guardrails
+        title: "Input metrics, output metrics and guardrails"
+        type: lesson
+        file: lessons/stage3/guardrails.html
+
+      - id: cancellation_rate
+        title: "A guardrail metric"
+        type: exercise
+        lesson:   lessons/stage3/guardrails.html
+        exercise: exercises/stage3/cancellation_rate.sql
+        original: originals/stage3/cancellation_rate.sql
+        hints:    hints/stage3/cancellation_rate.md
+        test:     tests/stage3/test_cancellation_rate.py
+        quiz:     quiz/stage3.yaml
+        verifier: dashboard
+
+  - id: stage_4_charts
+    title: "Stage 4 — Choose the chart"
+    items:
+      - id: question_to_chart
+        title: "From question to chart"
+        type: lesson
+        file: lessons/stage4/question_to_chart.html
+
+      - id: pick_the_chart
+        title: "Match questions to charts"
+        type: exercise
+        lesson:   lessons/stage4/question_to_chart.html
+        exercise: exercises/stage4/pick_the_chart.yml
+        original: originals/stage4/pick_the_chart.yml
+        hints:    hints/stage4/pick_the_chart.md
+        test:     tests/stage4/test_pick_the_chart.py
+        verifier: dashboard
+
+      - id: revenue_trend
+        title: "Draw a trend"
+        type: exercise
+        lesson:   lessons/stage4/question_to_chart.html
+        exercise: exercises/stage4/revenue_trend.py
+        original: originals/stage4/revenue_trend.py
+        hints:    hints/stage4/revenue_trend.md
+        test:     tests/stage4/test_revenue_trend.py
+        verifier: dashboard
+
+      - id: honest_axes
+        title: "Honest axes and quiet colors"
+        type: lesson
+        file: lessons/stage4/honest_axes.html
+
+      - id: ranked_bars
+        title: "Fix a misleading bar chart"
+        type: exercise
+        lesson:   lessons/stage4/honest_axes.html
+        exercise: exercises/stage4/ranked_bars.py
+        original: originals/stage4/ranked_bars.py
+        hints:    hints/stage4/ranked_bars.md
+        test:     tests/stage4/test_ranked_bars.py
+        verifier: dashboard
+
+      - id: highlight_one
+        title: "Make one line stand out"
+        type: exercise
+        lesson:   lessons/stage4/honest_axes.html
+        exercise: exercises/stage4/highlight_one.py
+        original: originals/stage4/highlight_one.py
+        hints:    hints/stage4/highlight_one.md
+        test:     tests/stage4/test_highlight_one.py
+        quiz:     quiz/stage4.yaml
+        verifier: dashboard
+
+  - id: stage_5_streamlit_app
+    title: "Stage 5 — A Streamlit app on DuckDB"
+    items:
+      - id: how_streamlit_runs
+        title: "How Streamlit runs your script"
+        type: lesson
+        file: lessons/stage5/how_streamlit_runs.html
+
+      - id: first_app
+        title: "A title, a number and a table"
+        type: exercise
+        lesson:   lessons/stage5/how_streamlit_runs.html
+        exercise: exercises/stage5/first_app.py
+        original: originals/stage5/first_app.py
+        hints:    hints/stage5/first_app.md
+        test:     tests/stage5/test_first_app.py
+        verifier: dashboard
+
+      - id: filters_and_parameters
+        title: "Filters that reach the query"
+        type: lesson
+        file: lessons/stage5/filters_and_parameters.html
+
+      - id: city_filter
+        title: "Filter by city"
+        type: exercise
+        lesson:   lessons/stage5/filters_and_parameters.html
+        exercise: exercises/stage5/city_filter.py
+        original: originals/stage5/city_filter.py
+        hints:    hints/stage5/city_filter.md
+        test:     tests/stage5/test_city_filter.py
+        verifier: dashboard
+
+      - id: date_filter
+        title: "A date range that never breaks"
+        type: exercise
+        lesson:   lessons/stage5/filters_and_parameters.html
+        exercise: exercises/stage5/date_filter.py
+        original: originals/stage5/date_filter.py
+        hints:    hints/stage5/date_filter.md
+        test:     tests/stage5/test_date_filter.py
+        verifier: dashboard
+
+      - id: caching
+        title: "Cache the queries"
+        type: lesson
+        file: lessons/stage5/caching.html
+
+      - id: cache_queries
+        title: "Stop asking twice"
+        type: exercise
+        lesson:   lessons/stage5/caching.html
+        exercise: exercises/stage5/cache_queries.py
+        original: originals/stage5/cache_queries.py
+        hints:    hints/stage5/cache_queries.md
+        test:     tests/stage5/test_cache_queries.py
+        quiz:     quiz/stage5.yaml
+        verifier: dashboard
+
+  - id: stage_6_kpi_layout
+    title: "Stage 6 — KPI row and layout"
+    items:
+      - id: page_order
+        title: "Lay out the page"
+        type: lesson
+        file: lessons/stage6/page_order.html
+
+      - id: kpi_row
+        title: "Build a KPI row"
+        type: exercise
+        lesson:   lessons/stage6/page_order.html
+        exercise: exercises/stage6/kpi_row.py
+        original: originals/stage6/kpi_row.py
+        hints:    hints/stage6/kpi_row.md
+        test:     tests/stage6/test_kpi_row.py
+        verifier: dashboard
+
+      - id: kpi_delta
+        title: "Better or worse than last month?"
+        type: exercise
+        lesson:   lessons/stage6/page_order.html
+        exercise: exercises/stage6/kpi_delta.py
+        original: originals/stage6/kpi_delta.py
+        hints:    hints/stage6/kpi_delta.md
+        test:     tests/stage6/test_kpi_delta.py
+        verifier: dashboard
+
+      - id: one_page
+        title: "A page that agrees with itself"
+        type: exercise
+        lesson:   lessons/stage6/page_order.html
+        exercise: exercises/stage6/one_page.py
+        original: originals/stage6/one_page.py
+        hints:    hints/stage6/one_page.md
+        test:     tests/stage6/test_one_page.py
+        quiz:     quiz/stage6.yaml
+        verifier: dashboard
+
+  - id: stage_7_test_numbers
+    title: "Stage 7 — Test the numbers"
+    items:
+      - id: how_dashboards_break
+        title: "How dashboards break"
+        type: lesson
+        file: lessons/stage7/how_dashboards_break.html
+
+      - id: metric_test
+        title: "Write tests that catch mistakes"
+        type: exercise
+        lesson:   lessons/stage7/how_dashboards_break.html
+        exercise: exercises/stage7/metric_test.py
+        original: originals/stage7/metric_test.py
+        hints:    hints/stage7/metric_test.md
+        test:     tests/stage7/test_metric_test.py
+        verifier: dashboard
+
+      - id: reconcile_to_source
+        title: "Find the days that do not match"
+        type: exercise
+        lesson:   lessons/stage7/how_dashboards_break.html
+        exercise: exercises/stage7/reconcile_to_source.sql
+        original: originals/stage7/reconcile_to_source.sql
+        hints:    hints/stage7/reconcile_to_source.md
+        test:     tests/stage7/test_reconcile_to_source.py
+        verifier: dashboard
+
+      - id: test_an_app
+        title: "Test an app without a browser"
+        type: lesson
+        file: lessons/stage7/test_an_app.html
+
+      - id: app_test
+        title: "Test the revenue app"
+        type: exercise
+        lesson:   lessons/stage7/test_an_app.html
+        exercise: exercises/stage7/app_test.py
+        original: originals/stage7/app_test.py
+        hints:    hints/stage7/app_test.md
+        test:     tests/stage7/test_app_test.py
+        quiz:     quiz/stage7.yaml
+        verifier: dashboard
+
+  - id: stage_8_keep_trusted
+    title: "Stage 8 — Keep it trusted"
+    items:
+      - id: trust_signals
+        title: "What readers need to see"
+        type: lesson
+        file: lessons/stage8/trust_signals.html
+
+      - id: freshness_note
+        title: "Say how fresh the data is"
+        type: exercise
+        lesson:   lessons/stage8/trust_signals.html
+        exercise: exercises/stage8/freshness_note.py
+        original: originals/stage8/freshness_note.py
+        hints:    hints/stage8/freshness_note.md
+        test:     tests/stage8/test_freshness_note.py
+        verifier: dashboard
+
+      - id: definitions_panel
+        title: "Definitions on the page"
+        type: exercise
+        lesson:   lessons/stage8/trust_signals.html
+        exercise: exercises/stage8/definitions_panel.py
+        original: originals/stage8/definitions_panel.py
+        hints:    hints/stage8/definitions_panel.md
+        test:     tests/stage8/test_definitions_panel.py
+        verifier: dashboard
+
+      - id: audit_dashboards
+        title: "Which dashboards should go?"
+        type: exercise
+        lesson:   lessons/stage8/trust_signals.html
+        exercise: exercises/stage8/audit_dashboards.sql
+        original: originals/stage8/audit_dashboards.sql
+        hints:    hints/stage8/audit_dashboards.md
+        test:     tests/stage8/test_audit_dashboards.py
+        verifier: dashboard
+
+      - id: ship_dashboard
+        title: "Ship the dashboard"
+        type: exercise
+        lesson:   lessons/stage8/trust_signals.html
+        exercise: exercises/stage8/ship_dashboard.py
+        original: originals/stage8/ship_dashboard.py
+        hints:    hints/stage8/ship_dashboard.md
+        test:     tests/stage8/test_ship_dashboard.py
+        quiz:     quiz/stage8.yaml
+        verifier: dashboard
+
+  - id: stage_9_judge_bi_tools
+    title: "Stage 9 — Judge a BI tool"
+    items:
+      - id: five_questions
+        title: "Five questions for any BI tool"
+        type: lesson
+        file: lessons/stage9/five_questions.html
+
+      - id: match_the_question
+        title: "Which question does this answer?"
+        type: exercise
+        lesson:   lessons/stage9/five_questions.html
+        exercise: exercises/stage9/match_the_question.yml
+        original: originals/stage9/match_the_question.yml
+        hints:    hints/stage9/match_the_question.md
+        test:     tests/stage9/test_match_the_question.py
+        verifier: dashboard
+
+      - id: fair_trial
+        title: "Run a fair trial"
+        type: lesson
+        file: lessons/stage9/fair_trial.html
+
+      - id: score_tools
+        title: "Score the tools"
+        type: exercise
+        lesson:   lessons/stage9/fair_trial.html
+        exercise: exercises/stage9/score_tools.sql
+        original: originals/stage9/score_tools.sql
+        hints:    hints/stage9/score_tools.md
+        test:     tests/stage9/test_score_tools.py
+        quiz:     quiz/stage9.yaml
+        verifier: dashboard
