@@ -24,14 +24,18 @@ A **line** may start somewhere else, because the reader looks at the slope, not 
 
 Alphabetical order rarely means anything to the reader. Sort bars by value. Keep another order only when it has a meaning, such as months or age groups.
 
-**Horizontal bars** leave room for long names. Put the names on `y` and the numbers on `x`:
+**Horizontal bars** leave room for long names. Put the names on `y` and the numbers on `x`. Save this as `channels_sorted.py` in the course folder:
 
 ```python
+import os
+
 import altair as alt
 import duckdb
 import streamlit as st
 
-with duckdb.connect("data/homestay.duckdb", read_only=True) as con:
+DB = os.environ.get("HOMESTAY_DB", "data/homestay.duckdb")
+
+with duckdb.connect(DB, read_only=True) as con:
     by_channel = con.execute("""
         SELECT channel, sum(amount) AS revenue
         FROM fct_bookings
@@ -49,7 +53,7 @@ st.altair_chart(
 )
 ```
 
-From top to bottom you see search, social, direct and partner.
+Run it with `streamlit run channels_sorted.py`. From top to bottom you see search, social, direct and partner.
 
 - `sort="-x"` orders the names by the `x` value, largest first.
 - By default Altair ignores the order of your rows and sorts names by the alphabet. So `ORDER BY` in the query does not sort the bars.
@@ -59,10 +63,10 @@ From top to bottom you see search, social, direct and partner.
 
 Four or six colors make the reader search a legend. Decide what you want to say. Draw that in one strong color and everything else in light gray.
 
-Here is paid revenue by month for each channel, with social as the message. Add this below the code above:
+Here is paid revenue by month for each channel, with social as the message. Add this to the end of `channels_sorted.py` and reload the page:
 
 ```python
-with duckdb.connect("data/homestay.duckdb", read_only=True) as con:
+with duckdb.connect(DB, read_only=True) as con:
     monthly = con.execute("""
         SELECT date_trunc('month', created_at) AS month, channel, sum(amount) AS revenue
         FROM fct_bookings

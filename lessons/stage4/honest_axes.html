@@ -24,12 +24,16 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 <p>A <strong>line</strong> may start somewhere else, because the reader looks at the slope, not at a length. Altair includes zero on a line chart too. Add <code>scale=alt.Scale(zero=False)</code> to let the axis start near the data, and keep the numbers on the axis visible.</p>
 <h2>Sort by value, and lay bars flat</h2>
 <p>Alphabetical order rarely means anything to the reader. Sort bars by value. Keep another order only when it has a meaning, such as months or age groups.</p>
-<p><strong>Horizontal bars</strong> leave room for long names. Put the names on <code>y</code> and the numbers on <code>x</code>:</p>
-<pre><code class="language-python">import altair as alt
+<p><strong>Horizontal bars</strong> leave room for long names. Put the names on <code>y</code> and the numbers on <code>x</code>. Save this as <code>channels_sorted.py</code> in the course folder:</p>
+<pre><code class="language-python">import os
+
+import altair as alt
 import duckdb
 import streamlit as st
 
-with duckdb.connect(&quot;data/homestay.duckdb&quot;, read_only=True) as con:
+DB = os.environ.get(&quot;HOMESTAY_DB&quot;, &quot;data/homestay.duckdb&quot;)
+
+with duckdb.connect(DB, read_only=True) as con:
     by_channel = con.execute(&quot;&quot;&quot;
         SELECT channel, sum(amount) AS revenue
         FROM fct_bookings
@@ -46,7 +50,7 @@ st.altair_chart(
     )
 )
 </code></pre>
-<p>From top to bottom you see search, social, direct and partner.</p>
+<p>Run it with <code>streamlit run channels_sorted.py</code>. From top to bottom you see search, social, direct and partner.</p>
 <ul>
 <li><code>sort="-x"</code> orders the names by the <code>x</code> value, largest first.</li>
 <li>By default Altair ignores the order of your rows and sorts names by the alphabet. So <code>ORDER BY</code> in the query does not sort the bars.</li>
@@ -54,8 +58,8 @@ st.altair_chart(
 </ul>
 <h2>One color for one message</h2>
 <p>Four or six colors make the reader search a legend. Decide what you want to say. Draw that in one strong color and everything else in light gray.</p>
-<p>Here is paid revenue by month for each channel, with social as the message. Add this below the code above:</p>
-<pre><code class="language-python">with duckdb.connect(&quot;data/homestay.duckdb&quot;, read_only=True) as con:
+<p>Here is paid revenue by month for each channel, with social as the message. Add this to the end of <code>channels_sorted.py</code> and reload the page:</p>
+<pre><code class="language-python">with duckdb.connect(DB, read_only=True) as con:
     monthly = con.execute(&quot;&quot;&quot;
         SELECT date_trunc('month', created_at) AS month, channel, sum(amount) AS revenue
         FROM fct_bookings

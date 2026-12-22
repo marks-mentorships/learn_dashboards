@@ -10,12 +10,12 @@ An asks you for "a chart of bookings". That is not enough to choose one. Ask wha
 |---|---|---|
 | change over time | How did visits change each day in March? | line |
 | comparing categories | Which channel brought the most bookings? | bar |
-| parts of a total in a few periods | How did the status mix split in each quarter? | stacked bar |
+| parts of a total in a few periods | How did the cities split bookings in each quarter? | stacked bar |
 | the relation between two numbers | Do days with more visits get more bookings? | scatter |
-| how values are spread | How many nights do most stays last? | histogram |
+| how values are spread | How many visits does a usual day get? | histogram |
 | one value now | How many guests paid this month? | single number |
 
-![Six small sketches, each with its question: a line for daily visits, bars for bookings by channel, stacked bars for the status mix by quarter, a scatter for visits and bookings, a histogram for nights per stay, and a single number, 1,989 guests in March 2026.](../../images/stage4/question_to_chart/01_six_questions.png)
+![Six small charts, each with its question: a line of daily visits in March, bars of March bookings by channel, stacked bars of bookings by city for five quarters, a scatter of daily visits and bookings, a histogram of daily visits, and a single number, 1,989 guests in March 2026.](../../images/stage4/question_to_chart/01_six_questions.png)
 
 ## Altair in one paragraph
 
@@ -34,11 +34,15 @@ Give every chart a **title** that says what the reader sees. Give every axis a t
 Which channel brought the most paid bookings in March 2026? This compares categories, so use bars. Save this as `channels.py` in the course folder:
 
 ```python
+import os
+
 import altair as alt
 import duckdb
 import streamlit as st
 
-with duckdb.connect("data/homestay.duckdb", read_only=True) as con:
+DB = os.environ.get("HOMESTAY_DB", "data/homestay.duckdb")
+
+with duckdb.connect(DB, read_only=True) as con:
     by_channel = con.execute("""
         SELECT channel, count(*) AS bookings
         FROM fct_bookings

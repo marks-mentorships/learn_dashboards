@@ -1,31 +1,39 @@
-// size: 2000x1200
+// size: 2070x1200
 // Reader gets: each kind of question has its own chart.
 const cell = (col,row) => [60 + col*640, 50 + row*560];
 const axes = (x,y) => { line(x+70,y+40,x+70,y+330); line(x+70,y+330,x+530,y+330); };
 const bar = (x,y,w,h,fill=INK) => rect(x,y,w,h,{fill,fillStyle:'hachure',strokeWidth:2.6});
-const label = (x,y,a,b,name) => { text(name,x+300,y+400,52); text(a,x+300,y+455,36,'middle',GREY); text(b,x+300,y+500,36,'middle',GREY); };
+const label = (x,y,a,b,name) => { text(name,x+300,y+420,52); text(a,x+300,y+475,36,'middle',GREY); text(b,x+300,y+520,36,'middle',GREY); };
 let x,y;
-// line: change over time
+// real rows of the practice database; visits and paid bookings are one value per day of March 2026
+const visitsMar=[2442,1798,1900,1864,2031,2460,2427,2469,1851,2088,2089,2048,2514,2334,2576,1782,1933,1854,2010,2564,2516,2374,1857,1984,2009,1927,2469,2458,2412,1855,2011];
+const bookedMar=[101,64,78,85,85,106,107,107,71,87,82,87,100,98,107,73,73,74,82,109,108,107,75,81,84,86,99,105,102,77,79];
+const tick = (s,px,py,anchor='middle') => text(s,px,py,34,anchor,GREY);
+// line: visits on each day of March
 [x,y]=cell(0,0); axes(x,y);
-[[110,270],[190,230],[270,245],[350,170],[430,130],[510,90]].reduce((p,q)=>{line(x+p[0],y+p[1],x+q[0],y+q[1],{strokeWidth:4});return q;});
+visitsMar.map((v,i)=>[x+90+i*14,y+330-v/2600*280]).reduce((p,q)=>{line(p[0],p[1],q[0],q[1],{strokeWidth:3.5,roughness:0.6});return q;});
+tick('0',x+55,y+340,'end'); tick('2,600',x+80,y+40,'start');
 label(x,y,'how did visits change','each day in March?','line');
 // bar: paid bookings by channel, March 2026
 [x,y]=cell(1,0); axes(x,y);
-[1143,719,660,257].forEach((v,i)=>bar(x+100+i*108,y+330-v/1143*270,70,v/1143*270));
+[['search',1143],['social',719],['direct',660],['partner',257]].forEach(([n,v],i)=>{const h=v/1143*230; bar(x+100+i*108,y+330-h,78,h); tick(n,x+139+i*108,y+315-h);});
 label(x,y,'which channel brought','the most bookings?','bar');
-// stacked bar
+// stacked bar: paid bookings by city (Hanoi, Da Nang, the other four), five quarters
 [x,y]=cell(2,0); axes(x,y);
-[[90,60,70],[110,70,60],[100,95,80]].forEach((s,i)=>{let base=y+330;s.forEach((h,j)=>{base-=h;bar(x+125+i*140,base,80,h,[INK,GREY,'none'][j]);});});
-label(x,y,'how did the status mix','split in each quarter?','stacked bar');
-// scatter
+[[1654,1273,2133],[2026,1449,2585],[2298,1844,2899],[2639,2009,3315],[2611,2025,3358]].forEach((s,i)=>{let base=y+330;s.forEach((v,j)=>{const h=v/8000*260;base-=h;bar(x+95+i*84,base,60,h,[INK,GREY,'none'][j]);});});
+tick('Q1 2025',x+125,y+365); tick('Q1 2026',x+461,y+365);
+tick('Hanoi, Da Nang, other cities',x+300,y+30);
+label(x,y,'how did the cities split','bookings in each quarter?','stacked bar');
+// scatter: one dot per day of March, visits on x and paid bookings on y
 [x,y]=cell(0,1); axes(x,y);
-[[120,290],[150,250],[190,265],[230,220],[265,235],[300,180],[340,195],[370,150],[415,160],[450,110],[495,95]]
-  .forEach(([a,b])=>ell(x+a,y+b,18,18,{fill:INK,fillStyle:'solid'}));
+visitsMar.forEach((v,i)=>ell(x+90+(v-1700)/900*420,y+310-(bookedMar[i]-60)/55*260,14,14,{fill:INK,fillStyle:'solid',roughness:0.6}));
+tick('1,700 visits',x+90,y+365,'start'); tick('2,600',x+510,y+365,'end');
 label(x,y,'do days with more visits','get more bookings?','scatter');
-// histogram
+// histogram: number of days in each band of 200 visits, all 455 days
 [x,y]=cell(1,1); axes(x,y);
-[80,170,260,200,110,50].forEach((h,i)=>bar(x+100+i*68,y+330-h,68,h));
-label(x,y,'how many nights do','most stays last?','histogram');
+[7,48,73,79,86,73,41,29,19].forEach((n,i)=>bar(x+100+i*46,y+330-n/86*270,46,n/86*270));
+tick('800',x+100,y+365); tick('2,600 visits',x+514,y+365);
+label(x,y,'how many visits does','a usual day get?','histogram');
 // single number
 [x,y]=cell(2,1); highlight(x+120,y+140,360,120);
 rect(x+70,y+60,460,270);
