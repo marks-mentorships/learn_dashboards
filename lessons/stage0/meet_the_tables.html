@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Meet the tables</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Meet the tables</h1>
+<h2>Grain</h2>
+<p>The <strong>grain</strong> of a table is what one row stands for. Ask &ldquo;one row is one what?&rdquo; before you count or add anything. If you get the grain wrong, the metric is wrong.</p>
+<h2>The three main tables</h2>
+<p><img alt="Three tables. In dim_listings one row is one homestay. In fct_bookings one row is one booking. In fct_visits one row is one channel on one day. listing_id joins bookings to listings. Channel and day join many bookings to one visits row: direct on 2025-01-01 has 141 visits and 12 bookings." src="../../images/stage0/meet_the_tables/01_three_tables.png" /></p>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>One row is</th>
+<th>Columns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fct_bookings</code></td>
+<td>a booking</td>
+<td><code>booking_id</code>, <code>user_id</code>, <code>listing_id</code>, <code>created_at</code>, <code>channel</code>, <code>status</code>, <code>nights</code>, <code>amount</code></td>
+</tr>
+<tr>
+<td><code>fct_visits</code></td>
+<td>a channel on a day</td>
+<td><code>visit_date</code>, <code>channel</code>, <code>visits</code></td>
+</tr>
+<tr>
+<td><code>dim_listings</code></td>
+<td>a homestay</td>
+<td><code>listing_id</code>, <code>listing_name</code>, <code>city</code>, <code>price_per_night</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>created_at</code> is the date of the booking. The data runs from 2025-01-01 to 2026-03-31.</li>
+<li><code>amount</code> is in whole US dollars.</li>
+<li>A <strong>channel</strong> is where the visitor came from: <code>direct</code>, <code>search</code>, <code>social</code> or <code>partner</code>.</li>
+<li><code>listing_id</code> joins a booking to its homestay.</li>
+<li><code>channel</code> and the day (<code>created_at</code> = <code>visit_date</code>) link bookings to visits. Many bookings match one visits row.</li>
+</ul>
+<h2>Facts and dimensions</h2>
+<p>A <strong>fact table</strong> holds events or measurements that you count and add up, such as bookings and visits. Its name starts with <code>fct_</code> here. A <strong>dimension table</strong> describes the things that facts point to, such as homestays. Its name starts with <code>dim_</code>. You use dimensions to filter and group, for example revenue by <code>city</code>.</p>
+<h2>Three statuses</h2>
+<p>Every booking has one <code>status</code>:</p>
+<ul>
+<li><code>paid</code>: the money arrived.</li>
+<li><code>pending</code>: booked, not paid yet.</li>
+<li><code>cancelled</code>: the booking was called off.</li>
+</ul>
+<p>Should pending bookings count as revenue? Two teams answer differently, and Stage 1 starts there.</p>
+<h2>The other tables</h2>
+<p>You meet these later: <code>dash_daily_revenue</code> (Stage 7), <code>dashboard_catalog</code> (Stage 8), <code>tool_scores</code> and <code>tool_weights</code> (Stage 9).</p>
+<h2>Worked example: look at the rows</h2>
+<p>Make a file named <code>scratch.sql</code> in the course folder. Git ignores it, so use it for any query you want to try.</p>
+<pre><code class="language-sql">SELECT *
+FROM fct_bookings
+ORDER BY booking_id
+LIMIT 3;
+</code></pre>
+<pre><code class="language-bash">python run_sql.py scratch.sql
+</code></pre>
+<pre><code class="language-text">┌────────────┬─────────┬────────────┬────────────┬─────────┬─────────┬────────┬────────┐
+│ booking_id │ user_id │ listing_id │ created_at │ channel │ status  │ nights │ amount │
+│   int64    │  int64  │   int64    │    date    │ varchar │ varchar │ int64  │ int64  │
+├────────────┼─────────┼────────────┼────────────┼─────────┼─────────┼────────┼────────┤
+│          1 │    1509 │         48 │ 2025-01-01 │ direct  │ paid    │      4 │    600 │
+│          2 │    2587 │         78 │ 2025-01-01 │ direct  │ paid    │      1 │    180 │
+│          3 │     349 │         81 │ 2025-01-01 │ direct  │ paid    │      5 │   1150 │
+└────────────┴─────────┴────────────┴────────────┴─────────┴─────────┴────────┴────────┘
+</code></pre>
+<p>Now replace the query with this one:</p>
+<pre><code class="language-sql">SELECT *
+FROM fct_visits
+ORDER BY visit_date, channel
+LIMIT 4;
+</code></pre>
+<pre><code class="language-text">┌────────────┬─────────┬────────┐
+│ visit_date │ channel │ visits │
+│    date    │ varchar │ int64  │
+├────────────┼─────────┼────────┤
+│ 2025-01-01 │ direct  │    141 │
+│ 2025-01-01 │ partner │     59 │
+│ 2025-01-01 │ search  │    401 │
+│ 2025-01-01 │ social  │    366 │
+└────────────┴─────────┴────────┘
+</code></pre>
+<p>One day has four rows, one for each channel. A row does not stand for one visit. It holds a count of visits.</p>
+<h2>A small Streamlit app</h2>
+<p>This script is a whole web page:</p>
+<pre><code class="language-python">import duckdb
+import streamlit as st
+
+with duckdb.connect(&quot;data/homestay.duckdb&quot;, read_only=True) as con:
+    st.title(&quot;Bookings&quot;)
+    st.metric(&quot;All bookings&quot;, con.execute(&quot;SELECT count(*) FROM fct_bookings&quot;).fetchone()[0])
+</code></pre>
+<ul>
+<li><code>duckdb.connect(..., read_only=True)</code> opens the database for reading only. <code>with</code> closes it again.</li>
+<li><code>st.title</code> draws a heading.</li>
+<li><code>st.metric</code> draws a number with a label above it. The label comes first, the value second.</li>
+<li><code>fetchone()[0]</code> takes the first value of the first row.</li>
+</ul>
+<p>You start an app with <code>streamlit run</code>, not with <code>python</code>:</p>
+<pre><code class="language-bash">streamlit run my_app.py
+</code></pre>
+<p>The terminal prints a few lines. This is the one you need:</p>
+<pre><code class="language-text">  Local URL: http://localhost:8501
+</code></pre>
+<p>A browser tab usually opens by itself. If it does not, open that address yourself. The terminal stays busy while the app runs. Press <strong>Ctrl + C</strong> there to stop it.</p>
+<p>When you save a change to the file, the page shows <strong>File change</strong> at the top right. Click <strong>Rerun</strong>, and Streamlit runs the script again.</p>
+<p>The next exercise gives you a file with two gaps. Its page is empty until you fill them.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Running <code>python my_app.py</code>.</strong> No page appears. Use <code>streamlit run my_app.py</code>.</li>
+<li><strong>Counting <code>fct_visits</code> rows to get visits.</strong> <code>count(*)</code> counts channel days. Use <code>sum(visits)</code>.</li>
+<li><strong>Forgetting to save.</strong> The app and the checker read the file on disk.</li>
+<li><strong>Typing the address of an old run.</strong> If port 8501 is busy, use the address that the terminal prints.</li>
+</ul>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

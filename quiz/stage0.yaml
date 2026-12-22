@@ -1,0 +1,113 @@
+topic: stage0
+questions:
+  - id: stage0_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: "Which change does most to help people trust a revenue number on a dashboard?"
+    options:
+      a: "Add more charts and colors around the revenue number on the page"
+      b: "Say what it counts, how fresh it is, who owns it, and test it"
+      c: "Show the number with more decimal places so that it looks exact"
+      d: "Let each team change the query until the number suits that team"
+    answer: b
+    explanation: |
+      Trust comes from one clear definition, a tested query, a freshness note and an owner. More charts or decimals do not make a number correct.
+    related_item: welcome
+
+  - id: stage0_02
+    difficulty: easy
+    type: multiple_choice
+    prompt: "What is one row of `fct_bookings`?"
+    options:
+      a: "One homestay with its price"
+      b: "One guest with all their trips"
+      c: "One day with its total revenue"
+      d: "One booking made by a guest"
+    answer: d
+    explanation: |
+      The grain of `fct_bookings` is one booking. Guests, homestays and days can each appear on many rows.
+    related_item: meet_the_tables
+
+  - id: stage0_03
+    difficulty: medium
+    type: multiple_choice
+    prompt: "What is one row of `fct_visits`?"
+    options:
+      a: "One channel on one day, with a count"
+      b: "One visit by one person to the website"
+      c: "One day, with all the channels added up"
+      d: "One homestay page view by one visitor"
+    answer: a
+    explanation: |
+      Each day has one row for each channel, and the `visits` column holds the count. To get total visits, use `sum(visits)`.
+    related_item: meet_the_tables
+
+  - id: stage0_04
+    difficulty: easy
+    type: multiple_choice
+    prompt: "Which of these is a dimension table?"
+    options:
+      a: "`fct_bookings`"
+      b: "`fct_visits`"
+      c: "`dim_listings`"
+      d: "`dash_daily_revenue`"
+    answer: c
+    explanation: |
+      `dim_listings` describes the homestays that bookings point to. `fct_bookings` and `fct_visits` hold events and counts. `dash_daily_revenue` holds saved daily numbers.
+    related_item: meet_the_tables
+
+  - id: stage0_05
+    difficulty: easy
+    type: multiple_choice
+    prompt: "Which values can the `status` column of a booking have?"
+    options:
+      a: "open, closed, refunded"
+      b: "paid, pending, cancelled"
+      c: "new, confirmed, completed"
+      d: "paid, unpaid, failed"
+    answer: b
+    explanation: |
+      A booking is `paid`, `pending` or `cancelled`. Whether pending money counts as revenue is the argument of Stage 1.
+    related_item: build_data
+
+  - id: stage0_06
+    difficulty: easy
+    type: multiple_choice
+    prompt: "What does `streamlit run app.py` do?"
+    options:
+      a: "Runs the script once and prints the page as plain text in the terminal"
+      b: "Publishes the script on a public website that anyone can open"
+      c: "Checks the script for errors and then exits without showing anything"
+      d: "Starts a local web server that shows the script as a page"
+    answer: d
+    explanation: |
+      It starts a server on your computer and prints its address, usually `http://localhost:8501`. The server keeps running until you stop it.
+    related_item: hello_app
+
+  - id: stage0_07
+    difficulty: easy
+    type: multiple_choice
+    prompt: "A Streamlit app is running in your terminal. How do you stop it?"
+    options:
+      a: "Press Ctrl + C in that terminal"
+      b: "Close the browser tab with the page"
+      c: "Press `q` in the course tab"
+      d: "Save the app file one more time"
+    answer: a
+    explanation: |
+      Ctrl + C stops the server. Closing the browser tab leaves it running, and `q` only quits the course.
+    related_item: hello_app
+
+  - id: stage0_08
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Why does `data/build.py` build the database on your computer instead of you downloading it?"
+    options:
+      a: "A downloaded DuckDB file cannot be opened on a Mac or on Linux"
+      b: "Each learner gets different random rows, so answers cannot be copied"
+      c: "The script gives everyone the same rows and can rebuild them"
+      d: "DuckDB deletes its file every time the computer restarts"
+    answer: c
+    explanation: |
+      The script uses a fixed seed, so everyone gets the same rows and the same numbers as the lessons. If you break the data, you run it again.
+    related_item: build_data
