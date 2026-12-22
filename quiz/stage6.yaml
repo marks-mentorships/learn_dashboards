@@ -101,10 +101,10 @@ questions:
   - id: stage6_08
     difficulty: easy
     type: multiple_choice
-    prompt: "The average booking value is `431.81138899`. Which is the best way to show it in a KPI?"
+    prompt: "The average booking value is `431.8100036`. Which is the best way to show it in a KPI?"
     options:
-      a: "`431.81138899`"
-      b: "`431.811 USD`"
+      a: "`431.8100036`"
+      b: "`431.810 USD`"
       c: "`0.00043M`"
       d: "`$432`"
     answer: d

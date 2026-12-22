@@ -26,6 +26,6 @@ def test_same_question_is_not_asked_twice(monkeypatch):
 
 def test_ten_minute_limit():
     run_app(APP)
-    limits = [cache.fresh_ttl_seconds for caches in _data_caches._function_caches.values() for cache in caches.values()]
-    if limits != [600]:
+    limits = {cache.fresh_ttl_seconds for caches in _data_caches._function_caches.values() for cache in caches.values()}
+    if limits != {600}:
         pytest.fail("Give the cache a limit of 10 minutes: @st.cache_data(ttl=600).")

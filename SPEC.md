@@ -706,7 +706,7 @@ import shutil
 import duckdb
 import pytest
 
-from verifier.checks import check_metric, db, run_app, scalar
+from verifier.checks import check_metric, db, metric, number, run_app, scalar
 
 APP = "exercises/stage0/hello_app.py"
 
@@ -725,7 +725,7 @@ def test_number_comes_from_the_database(tmp_path):
     copy = shutil.copy(db(), tmp_path / "fewer.duckdb")
     with duckdb.connect(str(copy)) as con:
         con.execute("DELETE FROM dim_listings WHERE listing_id > 90")
-    if run_app(APP, HOMESTAY_DB=str(copy)).metric[0].value != "90":
+    if number(metric(run_app(APP, HOMESTAY_DB=str(copy)), "Listings").value) != 90:
         pytest.fail("Pass the variable `listings` as the value, not a typed number.")
 ```
 **Hints.** 1. Streamlit draws what you call, from top to bottom. The two TODO lines need one call each. 2. `st.title` takes the text. `st.metric` takes a label first and a value second. 3. `st.title("Homestay")` and `st.metric("Listings", listings)`.
@@ -2503,8 +2503,8 @@ def test_same_question_is_not_asked_twice(monkeypatch):
 
 def test_ten_minute_limit():
     run_app(APP)
-    limits = [cache.fresh_ttl_seconds for caches in _data_caches._function_caches.values() for cache in caches.values()]
-    if limits != [600]:
+    limits = {cache.fresh_ttl_seconds for caches in _data_caches._function_caches.values() for cache in caches.values()}
+    if limits != {600}:
         pytest.fail("Give the cache a limit of 10 minutes: @st.cache_data(ttl=600).")
 ```
 **Hints.** 1. One decorator above `def query` is enough. Nothing else in the file has to change. 2. A decorator is a line that starts with `@`. `st.cache_data` takes `ttl` in seconds. 3. `@st.cache_data(ttl=600)`

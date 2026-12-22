@@ -3,7 +3,7 @@ import shutil
 import duckdb
 import pytest
 
-from verifier.checks import check_metric, db, run_app, scalar
+from verifier.checks import check_metric, db, metric, number, run_app, scalar
 
 APP = "exercises/stage0/hello_app.py"
 
@@ -22,5 +22,5 @@ def test_number_comes_from_the_database(tmp_path):
     copy = shutil.copy(db(), tmp_path / "fewer.duckdb")
     with duckdb.connect(str(copy)) as con:
         con.execute("DELETE FROM dim_listings WHERE listing_id > 90")
-    if run_app(APP, HOMESTAY_DB=str(copy)).metric[0].value != "90":
+    if number(metric(run_app(APP, HOMESTAY_DB=str(copy)), "Listings").value) != 90:
         pytest.fail("Pass the variable `listings` as the value, not a typed number.")

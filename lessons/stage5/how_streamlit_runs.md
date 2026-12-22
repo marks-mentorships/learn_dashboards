@@ -53,7 +53,7 @@ Close the other program, or wait for it to finish. Then reload the page.
 
 ## The query() helper
 
-All later apps start with these lines.
+Most later apps start with these lines.
 
 ```python
 import os
