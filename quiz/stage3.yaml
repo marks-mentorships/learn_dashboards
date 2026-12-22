@@ -11,7 +11,7 @@ questions:
       d: "Visits went up while conversion went down in that month"
     answer: a
     explanation: |
-      `visits × (bookings / visits) × (revenue / bookings)` cancels to `revenue`. It can only fail when the parts are not built from the same rows. A tree that multiplies back can still be wrong, so also check the top number.
+      `visits × (bookings / visits) × (revenue / bookings)` cancels to `revenue`. Apart from rounding, it can only fail when the parts are not built from the same rows. A tree that multiplies back can still be wrong, so also check the top number.
     related_item: metric_trees
 
   - id: stage3_02

@@ -34,9 +34,19 @@ This works only when both `bookings` in the formula are the same rows. If one br
 
 The opposite is not proof. A tree that leaves out the paid filter everywhere still multiplies back. It multiplies back to the wrong revenue. So also compare the top of the tree with the number you already trust.
 
+## Run a query
+
+Put your SQL in a file and run it from the course folder:
+
+```bash
+python run_sql.py scratch.sql
+```
+
+Git ignores `scratch.sql`. In the exercises, press `v` to check your answer and `h` for a hint.
+
 ## Worked example: January to March 2026
 
-Get the visits for the two months. This is `m1.sql`, a scratch file:
+Get the visits for the two months. Put this in `scratch.sql`:
 
 ```sql
 SELECT date_trunc('month', visit_date) AS month, sum(visits) AS visits
@@ -89,7 +99,7 @@ The table shows rounded values. 63,779 × 0.0462 × 452.38 is about 1,333,000, n
 
 ## Compare percentages
 
-Visits are counts, conversion is a share and average booking value is money. You cannot compare 3,127 visits with 20 dollars. Compare the **relative change** instead:
+Visits are counts, conversion is a share and average booking value is money. You cannot compare 3,127 visits with 20.57 dollars. Compare the **relative change** instead:
 
 ```
 (new - old) / old
@@ -177,16 +187,6 @@ ORDER BY month, status;
 ```
 
 March has 410 pending bookings and January has 72. Paid plus pending bookings per visit went from 4.73% to 4.77%. So "people stopped booking" would be the wrong story. Many March bookings are not paid yet. The tree led you to conversion. You had to check another column to learn more.
-
-## Run a query
-
-Put your SQL in a file and run it from the course folder:
-
-```bash
-python run_sql.py scratch.sql
-```
-
-Git ignores `scratch.sql`. In the exercises, press `v` to check your answer and `h` for a hint.
 
 ## Common mistakes
 

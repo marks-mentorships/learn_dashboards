@@ -30,11 +30,11 @@ A rate is one count divided by another. The **denominator** is the one you divid
 
 The team defines the cancellation rate as cancelled bookings divided by **all** bookings: paid, pending and cancelled. The team's limit is 8%.
 
-This is not the revenue rule. Revenue counts paid bookings only. A cancelled booking was never one of the paid ones, so paid bookings cannot be its denominator. Write the denominator in the definition.
+This is not the revenue rule. Revenue counts paid bookings only. Each booking has one status, so the paid count leaves out every cancelled booking. Divide by all bookings. Write the denominator in the definition.
 
 ## Worked example: March 2026
 
-This is `g1.sql`, a scratch file:
+Put this in `scratch.sql`:
 
 ```sql
 SELECT status, count(*) AS bookings

@@ -32,8 +32,13 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 <p><code>visits</code> cancels, then <code>bookings</code> cancels. Only <code>revenue</code> is left.</p>
 <p>This works only when both <code>bookings</code> in the formula are the same rows. If one branch counts paid bookings and another counts all bookings, the tree does not multiply back. A filter differs between two branches.</p>
 <p>The opposite is not proof. A tree that leaves out the paid filter everywhere still multiplies back. It multiplies back to the wrong revenue. So also compare the top of the tree with the number you already trust.</p>
+<h2>Run a query</h2>
+<p>Put your SQL in a file and run it from the course folder:</p>
+<pre><code class="language-bash">python run_sql.py scratch.sql
+</code></pre>
+<p>Git ignores <code>scratch.sql</code>. In the exercises, press <code>v</code> to check your answer and <code>h</code> for a hint.</p>
 <h2>Worked example: January to March 2026</h2>
-<p>Get the visits for the two months. This is <code>m1.sql</code>, a scratch file:</p>
+<p>Get the visits for the two months. Put this in <code>scratch.sql</code>:</p>
 <pre><code class="language-sql">SELECT date_trunc('month', visit_date) AS month, sum(visits) AS visits
 FROM fct_visits
 WHERE month(visit_date) IN (1, 3) AND year(visit_date) = 2026
@@ -107,7 +112,7 @@ ORDER BY month;
 </table>
 <p>The table shows rounded values. 63,779 × 0.0462 × 452.38 is about 1,333,000, not exactly 1,333,160. Keep full precision in a query and round only when you show a number.</p>
 <h2>Compare percentages</h2>
-<p>Visits are counts, conversion is a share and average booking value is money. You cannot compare 3,127 visits with 20 dollars. Compare the <strong>relative change</strong> instead:</p>
+<p>Visits are counts, conversion is a share and average booking value is money. You cannot compare 3,127 visits with 20.57 dollars. Compare the <strong>relative change</strong> instead:</p>
 <pre><code>(new - old) / old
 </code></pre>
 <p>For visits: (66,906 - 63,779) / 63,779 = +4.9%.</p>
@@ -176,11 +181,6 @@ ORDER BY month, status;
 └─────────────────────┴───────────┴──────────┘
 </code></pre>
 <p>March has 410 pending bookings and January has 72. Paid plus pending bookings per visit went from 4.73% to 4.77%. So &ldquo;people stopped booking&rdquo; would be the wrong story. Many March bookings are not paid yet. The tree led you to conversion. You had to check another column to learn more.</p>
-<h2>Run a query</h2>
-<p>Put your SQL in a file and run it from the course folder:</p>
-<pre><code class="language-bash">python run_sql.py scratch.sql
-</code></pre>
-<p>Git ignores <code>scratch.sql</code>. In the exercises, press <code>v</code> to check your answer and <code>h</code> for a hint.</p>
 <h2>Common mistakes</h2>
 <ul>
 <li>Comparing changes in units. 3,127 visits is not &ldquo;bigger&rdquo; than 0.47 points of conversion.</li>

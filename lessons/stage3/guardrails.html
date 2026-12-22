@@ -30,9 +30,9 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 <h2>Denominators</h2>
 <p>A rate is one count divided by another. The <strong>denominator</strong> is the one you divide by.</p>
 <p>The team defines the cancellation rate as cancelled bookings divided by <strong>all</strong> bookings: paid, pending and cancelled. The team&rsquo;s limit is 8%.</p>
-<p>This is not the revenue rule. Revenue counts paid bookings only. A cancelled booking was never one of the paid ones, so paid bookings cannot be its denominator. Write the denominator in the definition.</p>
+<p>This is not the revenue rule. Revenue counts paid bookings only. Each booking has one status, so the paid count leaves out every cancelled booking. Divide by all bookings. Write the denominator in the definition.</p>
 <h2>Worked example: March 2026</h2>
-<p>This is <code>g1.sql</code>, a scratch file:</p>
+<p>Put this in <code>scratch.sql</code>:</p>
 <pre><code class="language-sql">SELECT status, count(*) AS bookings
 FROM fct_bookings
 WHERE created_at BETWEEN DATE '2026-03-01' AND DATE '2026-03-31'
