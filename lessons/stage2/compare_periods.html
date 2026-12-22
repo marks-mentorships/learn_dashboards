@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Compare periods fairly</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Compare periods fairly</h1>
+<p>Linh reads &ldquo;paid revenue: 1,200,000 dollars in March 2026&rdquo;. Is that good? A number alone cannot say. It needs something to compare with.</p>
+<p>Two usual choices:</p>
+<ul>
+<li>the month before (<strong>month over month</strong>);</li>
+<li>the same month one year earlier (<strong>year over year</strong>).</li>
+</ul>
+<h2>The change</h2>
+<p>The <strong>change</strong> is the difference divided by the earlier value: <code>(this - last) / last</code>. Multiply by 100 to show percent.</p>
+<table>
+<thead>
+<tr>
+<th>Compare March 2026 (1,200,000) with</th>
+<th>Value</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>March 2025</td>
+<td>847,760</td>
+<td>up 41.5%</td>
+</tr>
+<tr>
+<td>February 2026</td>
+<td>1,020,600</td>
+<td>up 17.6%</td>
+</tr>
+</tbody>
+</table>
+<h2>lag() reads the row before</h2>
+<p><code>lag(x) OVER (ORDER BY month)</code> returns <code>x</code> from the row before, in month order. Here it runs on paid bookings:</p>
+<pre><code class="language-sql">WITH monthly AS (
+    SELECT date_trunc('month', created_at) AS month, count(*) AS bookings
+    FROM fct_bookings
+    WHERE status = 'paid' AND created_at &gt;= DATE '2025-12-01'
+    GROUP BY month
+)
+SELECT month, bookings, lag(bookings) OVER (ORDER BY month) AS previous
+FROM monthly
+ORDER BY month;
+</code></pre>
+<pre><code>┌─────────────────────┬──────────┬──────────┐
+│        month        │ bookings │ previous │
+│      timestamp      │  int64   │  int64   │
+├─────────────────────┼──────────┼──────────┤
+│ 2025-12-01 00:00:00 │     2761 │     NULL │
+│ 2026-01-01 00:00:00 │     2947 │     2761 │
+│ 2026-02-01 00:00:00 │     2268 │     2947 │
+│ 2026-03-01 00:00:00 │     2779 │     2268 │
+└─────────────────────┴──────────┴──────────┘
+</code></pre>
+<ul>
+<li><code>monthly</code> makes one row for each month.</li>
+<li><code>previous</code> is the bookings of the row above. January&rsquo;s change is (2947 - 2761) / 2761, up 6.7%.</li>
+<li>The first row has no row before it, so <code>previous</code> is <code>NULL</code>. Its change is <code>NULL</code> too, not 0. A change of 0 would claim that nothing moved.</li>
+<li><code>date_trunc</code> on a date returns a timestamp in DuckDB. That is why you see <code>00:00:00</code>.</li>
+</ul>
+<h2>Fair periods</h2>
+<p>February 2026 has 28 days. March has 31. Part of the 17.6% is just three more days. Compare revenue per day:</p>
+<pre><code class="language-sql">SELECT
+    date_trunc('month', created_at) AS month,
+    sum(amount) AS revenue,
+    count(DISTINCT created_at) AS days,
+    round(sum(amount) / count(DISTINCT created_at)) AS revenue_per_day
+FROM fct_bookings
+WHERE status = 'paid' AND created_at BETWEEN DATE '2026-02-01' AND DATE '2026-03-31'
+GROUP BY month
+ORDER BY month;
+</code></pre>
+<pre><code>┌─────────────────────┬─────────┬───────┬─────────────────┐
+│        month        │ revenue │ days  │ revenue_per_day │
+│      timestamp      │ int128  │ int64 │     double      │
+├─────────────────────┼─────────┼───────┼─────────────────┤
+│ 2026-02-01 00:00:00 │ 1020600 │    28 │         36450.0 │
+│ 2026-03-01 00:00:00 │ 1200000 │    31 │         38710.0 │
+└─────────────────────┴─────────┴───────┴─────────────────┘
+</code></pre>
+<p>Per day, March is up about 6%, not 17.6%. Here every day has a booking, so <code>count(DISTINCT created_at)</code> is the number of days in the month.</p>
+<p>The same rule applies to a month that is not finished. Ten days of April are not comparable with all of March.</p>
+<h2>Seasons</h2>
+<p>Many businesses have busy and quiet times of year. Then March is better compared with last March than with February. Year over year compares the same season.</p>
+<h2>Days with nothing</h2>
+<p><code>GROUP BY day</code> makes groups only from rows that exist. A day without bookings gets no row at all. Look at paid bookings from the partner channel:</p>
+<pre><code class="language-sql">SELECT created_at AS day, count(*) AS paid_bookings
+FROM fct_bookings
+WHERE status = 'paid' AND channel = 'partner' AND created_at BETWEEN DATE '2026-01-04' AND DATE '2026-01-06'
+GROUP BY day
+ORDER BY day;
+</code></pre>
+<pre><code>┌────────────┬───────────────┐
+│    day     │ paid_bookings │
+│    date    │     int64     │
+├────────────┼───────────────┤
+│ 2026-01-04 │            10 │
+│ 2026-01-06 │            10 │
+└────────────┴───────────────┘
+</code></pre>
+<p>January 5 is missing. A line chart then draws straight from the 4th to the 6th, and the reader never sees the empty day. Hue, the smallest city, has many such days:</p>
+<p><img alt="Two line charts of paid revenue in Hue in March 2026. The first has only the 23 days with bookings and its line passes over the other 8. The second has all 31 days and drops to zero 8 times." src="../../images/stage2/compare_periods/01_gap_or_zero.png" /></p>
+<p>The fix has two parts. First, make a list of all days. <code>generate_series</code> builds the list and <code>unnest</code> turns it into rows. Then <code>LEFT JOIN</code> the data to that list.</p>
+<pre><code class="language-sql">WITH days AS (
+    SELECT unnest(generate_series(DATE '2026-01-04', DATE '2026-01-06', INTERVAL 1 DAY))::DATE AS day
+)
+SELECT days.day, count(b.booking_id) AS paid_bookings
+FROM days
+LEFT JOIN fct_bookings AS b
+    ON b.created_at = days.day AND b.channel = 'partner' AND b.status = 'paid'
+GROUP BY days.day
+ORDER BY days.day;
+</code></pre>
+<pre><code>┌────────────┬───────────────┐
+│    day     │ paid_bookings │
+│    date    │     int64     │
+├────────────┼───────────────┤
+│ 2026-01-04 │            10 │
+│ 2026-01-05 │             0 │
+│ 2026-01-06 │            10 │
+└────────────┴───────────────┘
+</code></pre>
+<ul>
+<li><code>days</code> is on the left, so every day stays.</li>
+<li>The filters are in <code>ON</code>, not in <code>WHERE</code>. A <code>WHERE b.channel = 'partner'</code> would remove the empty day again.</li>
+<li><code>count(b.booking_id)</code> counts 0 for a day with no match. A <code>sum</code> would give <code>NULL</code>; turn it into 0 with <code>coalesce(x, 0)</code>.</li>
+</ul>
+<h2>Common mistakes</h2>
+<ul>
+<li>Showing a number with nothing to compare it with.</li>
+<li>Dividing the change by the new value instead of the earlier one.</li>
+<li>Showing 0% for the first month.</li>
+<li>Comparing a short or unfinished month with a full one.</li>
+<li>Trusting <code>GROUP BY day</code> to return every day.</li>
+</ul>
+<p>The next two exercises practise these. Run your file with <code>python run_sql.py &lt;file&gt;</code>, then press <code>v</code> to check.</p>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Three kinds of metric</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Three kinds of metric</h1>
+<p>Some numbers can be added up. Some cannot. A query that adds the wrong ones runs without an error and shows a wrong number.</p>
+<p>Ask one question about every metric: <strong>may I sum it?</strong></p>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Examples</th>
+<th>May you sum it?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Additive</td>
+<td>revenue, bookings, visits</td>
+<td>Yes, over days, cities and channels</td>
+</tr>
+<tr>
+<td>Ratio</td>
+<td>average booking value, conversion</td>
+<td>No. Divide the totals again</td>
+</tr>
+<tr>
+<td>Distinct count</td>
+<td>active guests</td>
+<td>No. Count again</td>
+</tr>
+</tbody>
+</table>
+<p>To run a query from this page, save it in a file, then run <code>python run_sql.py &lt;file&gt;</code>.</p>
+<h2>Additive metrics</h2>
+<p>An <strong>additive</strong> metric can be summed. Revenue of three months added together is the revenue of the quarter.</p>
+<pre><code class="language-sql">SELECT strftime(created_at, '%Y-%m') AS month, count(*) AS paid_bookings, sum(amount) AS revenue
+FROM fct_bookings
+WHERE status = 'paid' AND created_at BETWEEN DATE '2025-10-01' AND DATE '2025-12-31'
+GROUP BY month
+ORDER BY month;
+</code></pre>
+<pre><code>┌─────────┬───────────────┬─────────┐
+│  month  │ paid_bookings │ revenue │
+│ varchar │     int64     │ int128  │
+├─────────┼───────────────┼─────────┤
+│ 2025-10 │          2555 │ 1167320 │
+│ 2025-11 │          2647 │ 1193310 │
+│ 2025-12 │          2761 │ 1232800 │
+└─────────┴───────────────┴─────────┘
+</code></pre>
+<p>Bookings for the quarter: 2,555 + 2,647 + 2,761 = 7,963. That sum is correct.</p>
+<h2>Ratios</h2>
+<p>A <strong>ratio</strong> is one total divided by another. <strong>Average booking value</strong> (ABV) is paid revenue divided by paid bookings. <strong>Conversion</strong> is paid bookings divided by visits.</p>
+<p>You cannot sum a ratio. You also should not average ratios. A plain average gives a small group the same weight as a big one.</p>
+<p>This query gets ABV for each city, then averages the cities. It compares that with the total revenue divided by the total bookings.</p>
+<pre><code class="language-sql">WITH by_city AS (
+    SELECT city, count(*) AS paid_bookings, sum(amount) AS revenue
+    FROM fct_bookings
+    JOIN dim_listings USING (listing_id)
+    WHERE status = 'paid' AND created_at BETWEEN DATE '2025-10-01' AND DATE '2025-12-31'
+    GROUP BY city
+)
+SELECT
+    round(avg(revenue / paid_bookings), 2) AS average_of_cities,
+    round(sum(revenue) / sum(paid_bookings), 2) AS revenue_over_bookings
+FROM by_city;
+</code></pre>
+<pre><code>┌───────────────────┬───────────────────────┐
+│ average_of_cities │ revenue_over_bookings │
+│      double       │        double         │
+├───────────────────┼───────────────────────┤
+│            448.01 │                451.27 │
+└───────────────────┴───────────────────────┘
+</code></pre>
+<ul>
+<li><code>avg(revenue / paid_bookings)</code> is an <strong>average of averages</strong>. Hue has 134 bookings and Hanoi has 2,639, yet both count once.</li>
+<li><code>sum(revenue) / sum(paid_bookings)</code> divides the totals. This is the ABV.</li>
+</ul>
+<p>The rule: keep the top and the bottom of a ratio apart. Sum each one. Divide at the end.</p>
+<h2>Distinct counts</h2>
+<p>An <strong>active guest</strong> is a <code>user_id</code> with at least one paid booking in the period. This is a <strong>distinct count</strong>: each guest counts once.</p>
+<p>A guest who books in October and in December is in both months. The same guest is only one guest in the quarter.</p>
+<table>
+<thead>
+<tr>
+<th>Period</th>
+<th>Active guests</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2025-10</td>
+<td>1,850</td>
+</tr>
+<tr>
+<td>2025-11</td>
+<td>1,950</td>
+</tr>
+<tr>
+<td>2025-12</td>
+<td>1,955</td>
+</tr>
+<tr>
+<td>Sum of the three months</td>
+<td>5,755 (wrong for the quarter)</td>
+</tr>
+<tr>
+<td>Counted over the whole quarter</td>
+<td>3,901</td>
+</tr>
+</tbody>
+</table>
+<p>The quarter needs its own <code>count(DISTINCT user_id)</code> over the bookings:</p>
+<pre><code class="language-sql">SELECT count(DISTINCT user_id) AS guests
+FROM fct_bookings
+WHERE status = 'paid' AND created_at BETWEEN DATE '2025-10-01' AND DATE '2025-12-31';
+</code></pre>
+<pre><code>┌────────┐
+│ guests │
+│ int64  │
+├────────┤
+│   3901 │
+└────────┘
+</code></pre>
+<h2>Fan-out</h2>
+<p>Conversion needs two fact tables. <code>fct_visits</code> has one row for each day and channel. <code>fct_bookings</code> has one row for each booking. If you join them directly, the visits row is repeated once for each booking. This is called <strong>fan-out</strong>.</p>
+<p><img alt="One fct_visits row with 141 visits is joined to two bookings, so the joined table holds 141 twice and sum(visits) gives 282 instead of 141." src="../../images/stage2/additive_or_not/01_fan_out.png" /></p>
+<p>On 2025-12-12, the partner channel had 141 visits and 10 paid bookings:</p>
+<pre><code class="language-sql">SELECT sum(v.visits) AS visits, count(*) AS joined_rows
+FROM fct_visits AS v
+JOIN fct_bookings AS b ON b.created_at = v.visit_date AND b.channel = v.channel
+WHERE b.status = 'paid' AND v.visit_date = DATE '2025-12-12' AND v.channel = 'partner';
+</code></pre>
+<pre><code>┌────────┬─────────────┐
+│ visits │ joined_rows │
+│ int128 │    int64    │
+├────────┼─────────────┤
+│   1410 │          10 │
+└────────┴─────────────┘
+</code></pre>
+<p>The fix: bring both sides to the same <strong>grain</strong> before the join. Grain means what one row is. Here it is one row for each day and channel.</p>
+<pre><code class="language-sql">WITH paid AS (
+    SELECT created_at, channel, count(*) AS paid_bookings
+    FROM fct_bookings
+    WHERE status = 'paid'
+    GROUP BY created_at, channel
+)
+SELECT v.visit_date, v.visits, p.paid_bookings
+FROM fct_visits AS v
+JOIN paid AS p ON p.created_at = v.visit_date AND p.channel = v.channel
+WHERE v.visit_date = DATE '2025-12-12' AND v.channel = 'partner';
+</code></pre>
+<pre><code>┌────────────┬────────┬───────────────┐
+│ visit_date │ visits │ paid_bookings │
+│    date    │ int64  │     int64     │
+├────────────┼────────┼───────────────┤
+│ 2025-12-12 │    141 │            10 │
+└────────────┴────────┴───────────────┘
+</code></pre>
+<ul>
+<li><code>paid</code> groups the bookings first, so it has at most one row for each day and channel.</li>
+<li>The join now matches one row with one row. <code>visits</code> stays 141.</li>
+</ul>
+<h2>Dividing by zero</h2>
+<p>Some days have no visits. DuckDB does not raise an error when you divide by zero.</p>
+<pre><code class="language-sql">SELECT 1 / 0 AS one_by_zero, 0 / 0 AS zero_by_zero, 1 / nullif(0, 0) AS with_nullif;
+</code></pre>
+<pre><code>┌─────────────┬──────────────┬─────────────┐
+│ one_by_zero │ zero_by_zero │ with_nullif │
+│   double    │    double    │   double    │
+├─────────────┼──────────────┼─────────────┤
+│         inf │          nan │        NULL │
+└─────────────┴──────────────┴─────────────┘
+</code></pre>
+<p><code>inf</code> means infinity and <code>nan</code> means &ldquo;not a number&rdquo;. Neither belongs on a dashboard.</p>
+<p><code>nullif(y, 0)</code> returns <code>NULL</code> when <code>y</code> is 0, and <code>y</code> otherwise. Write <code>x / nullif(y, 0)</code>. The result is <code>NULL</code>, which means &ldquo;there is no answer&rdquo;.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li>Averaging monthly or city averages instead of dividing the totals.</li>
+<li>Adding monthly distinct counts to get a quarter.</li>
+<li>Joining two fact tables before grouping them to the same grain.</li>
+<li>Using an inner join, which drops the rows that have no match.</li>
+<li>Dividing without <code>nullif</code> when the bottom can be 0.</li>
+</ul>
+<p>The next three exercises practise these. Edit the file the course shows, run it with <code>python run_sql.py &lt;file&gt;</code>, then press <code>v</code> to check.</p>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

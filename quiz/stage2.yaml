@@ -1,0 +1,113 @@
+topic: stage2
+questions:
+  - id: stage2_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: "Which of these metrics can you safely sum over three months?"
+    options:
+      a: "Paid revenue"
+      b: "Average booking value"
+      c: "Conversion from visits"
+      d: "Distinct active guests"
+    answer: a
+    explanation: |
+      Revenue is additive. Average booking value and conversion are ratios, and active guests is a distinct count. None of those three can be summed.
+    related_item: additive_or_not
+
+  - id: stage2_02
+    difficulty: medium
+    type: multiple_choice
+    prompt: "You have revenue and bookings for each month. How do you get the average booking value for the quarter?"
+    options:
+      a: "Average the three monthly averages that you already have"
+      b: "Divide the sum of revenue by the sum of bookings"
+      c: "Take the median of the three monthly average values"
+      d: "Add the three monthly averages and then divide by 90"
+    answer: b
+    explanation: |
+      Sum the top and the bottom of the ratio, then divide. Averaging the monthly averages gives a quiet month the same weight as a busy one.
+    related_item: average_booking_value
+
+  - id: stage2_03
+    difficulty: medium
+    type: multiple_choice
+    prompt: "A visits row (one per day and channel) is joined to 10 bookings of that day and channel. What does `sum(visits)` return?"
+    options:
+      a: "The real number of visits for that day"
+      b: "10, which is one for each joined booking"
+      c: "Ten times the real number of visits"
+      d: "An error, because the grains do not match"
+    answer: c
+    explanation: |
+      The join repeats the visits row once for each booking, so the sum counts it ten times. Group the bookings by day and channel first, then join.
+    related_item: conversion_rate
+
+  - id: stage2_04
+    difficulty: medium
+    type: multiple_choice
+    prompt: "In DuckDB 2.0, what does `SELECT 1 / 0` return?"
+    options:
+      a: "An error about division by zero"
+      b: "`NULL`, the same as with `nullif`"
+      c: "`0`, the value of the divisor"
+      d: "`inf`, and no error at all"
+    answer: d
+    explanation: |
+      DuckDB returns `inf` for `1/0` and `nan` for `0/0`. Write `x / nullif(y, 0)` when you want `NULL` instead.
+    related_item: conversion_rate
+
+  - id: stage2_05
+    difficulty: easy
+    type: multiple_choice
+    prompt: "Why is the sum of monthly active guests larger than the guests of the quarter?"
+    options:
+      a: "A guest of two months is counted twice"
+      b: "Cancelled bookings are added back into the sum"
+      c: "`count(DISTINCT ...)` is only an estimate here"
+      d: "The quarter query skips the last day of March"
+    answer: a
+    explanation: |
+      Each monthly count is distinct only inside its own month. The quarter needs its own `count(DISTINCT user_id)` over all the bookings.
+    related_item: active_guests
+
+  - id: stage2_06
+    difficulty: easy
+    type: multiple_choice
+    prompt: "What does `lag(revenue) OVER (ORDER BY month)` return on the first month?"
+    options:
+      a: "`0`, as no revenue came before it"
+      b: "`NULL`, as there is no row before it"
+      c: "The revenue of that same first month"
+      d: "The revenue of the very last month"
+    answer: b
+    explanation: |
+      There is no earlier row, so `lag` returns `NULL`. The change is then `NULL` too. A 0 would claim that nothing changed.
+    related_item: month_over_month
+
+  - id: stage2_07
+    difficulty: medium
+    type: multiple_choice
+    prompt: "March revenue is 17.6% above February. What should you check before you call March a much better month?"
+    options:
+      a: "Whether February was sorted before March"
+      b: "Whether both months start on a Monday"
+      c: "Revenue per day, as March has more days"
+      d: "Whether the change was rounded up or down"
+    answer: c
+    explanation: |
+      March has 31 days and February 2026 has 28. Per day, March is up about 6%.
+    related_item: compare_periods
+
+  - id: stage2_08
+    difficulty: medium
+    type: multiple_choice
+    prompt: "A query uses `GROUP BY created_at`. A day with no bookings is not in the result. Why?"
+    options:
+      a: "`sum` of nothing is 0, and 0 rows are hidden"
+      b: "`ORDER BY` drops the rows that hold `NULL`"
+      c: "DuckDB removes days that are on a weekend"
+      d: "Groups are made only from rows that exist"
+    answer: d
+    explanation: |
+      There is no row for that day, so there is no group. Make a list of all days with `generate_series` and `LEFT JOIN` the data to it.
+    related_item: missing_days
