@@ -1,0 +1,113 @@
+topic: stage1
+questions:
+  - id: stage1_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: "What is metric drift?"
+    options:
+      a: "One name for a metric, computed in different ways"
+      b: "A metric that falls a little more every single month"
+      c: "A dashboard that shows data from the wrong day"
+      d: "Two metrics with two names that share one table"
+    answer: a
+    explanation: |
+      Metric drift is when teams use one name but different rules, so their numbers differ. A falling metric or stale data is a different problem.
+    related_item: metrics_drift
+
+  - id: stage1_02
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Hoa reports 1.20M and Bao reports 1.35M for March 2026. Why can both queries be correct?"
+    options:
+      a: "One query rounds each amount up before it adds the rows"
+      b: "Each query adds correctly, but follows its own rule"
+      c: "The data changed between the run of one and the other"
+      d: "One query reads a copy of the table with more bookings"
+    answer: b
+    explanation: |
+      Hoa counts paid bookings. Bao counts paid and pending bookings. Each sum is right for its own rule, so the teams must agree on one rule.
+    related_item: reproduce_both
+
+  - id: stage1_03
+    difficulty: medium
+    type: multiple_choice
+    prompt: "A card has a name, expression, table, time column, unit, description and owner. Which part is missing?"
+    options:
+      a: "The dashboard that shows it"
+      b: "The person who last ran it"
+      c: "The filter that picks rows"
+      d: "The chart type used for it"
+    answer: c
+    explanation: |
+      Without a filter, one person counts cancelled bookings and another does not. The dashboard and chart are not part of the definition.
+    related_item: metric_spec
+
+  - id: stage1_04
+    difficulty: medium
+    type: multiple_choice
+    prompt: "A guest books on 30 March and pays on 2 April. Why must a definition name its time column?"
+    options:
+      a: "SQL cannot add up amounts without a date column"
+      b: "A view needs a date column before it can be saved"
+      c: "The unit of the metric depends on which date is used"
+      d: "The date used decides which month gets the money"
+    answer: d
+    explanation: |
+      By booking date the money is in March. By payment date it is in April. The rows are the same, but the monthly totals differ.
+    related_item: metric_anatomy
+
+  - id: stage1_05
+    difficulty: easy
+    type: multiple_choice
+    prompt: "Where should a metric definition live?"
+    options:
+      a: "In one shared place that every dashboard reads"
+      b: "In each dashboard, so each team can change its copy"
+      c: "In the head of the analyst who built it first"
+      d: "In a chat message pinned for the whole team"
+    answer: a
+    explanation: |
+      A view, a semantic layer or a YAML file can all work. What matters is that there is one place, not a copy in each dashboard.
+    related_item: define_once
+
+  - id: stage1_06
+    difficulty: easy
+    type: multiple_choice
+    prompt: "Two teams show different totals. What do you do first?"
+    options:
+      a: "Pick the larger total so no booking is missed"
+      b: "List the rows that explain the gap between them"
+      c: "Take the average of the two totals, just for now"
+      d: "Ask the founder to choose the total she likes"
+    answer: b
+    explanation: |
+      Reconcile first. When you can name the rows behind the gap, the discussion is about a rule and not about a number.
+    related_item: explain_the_gap
+
+  - id: stage1_07
+    difficulty: medium
+    type: multiple_choice
+    prompt: "What does `FILTER (WHERE status = 'paid')` after `sum(amount)` do?"
+    options:
+      a: "Removes unpaid rows from every column of the query"
+      b: "Deletes unpaid bookings from the `fct_bookings` table"
+      c: "Limits the rows that this one `sum` adds up"
+      d: "Keeps only the groups whose `sum` is above zero"
+    answer: c
+    explanation: |
+      `FILTER` applies to one aggregate. Other columns still see all the rows that `WHERE` kept, and the table does not change.
+    related_item: reproduce_both
+
+  - id: stage1_08
+    difficulty: medium
+    type: multiple_choice
+    prompt: "What does a view store?"
+    options:
+      a: "A copy of all the rows from the day it was made"
+      b: "The last result that someone read from it"
+      c: "An index that makes its base table faster"
+      d: "The query itself, which runs when you read it"
+    answer: d
+    explanation: |
+      A view stores the SQL, not the rows. Each read runs the query on the current data.
+    related_item: define_once

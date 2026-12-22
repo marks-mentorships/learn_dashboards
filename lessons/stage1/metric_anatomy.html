@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>The parts of a metric definition</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>The parts of a metric definition</h1>
+<h2>A name is not a definition</h2>
+<p>&ldquo;Revenue&rdquo; sounds clear. Hoa and Bao both used the word, and they got two numbers.</p>
+<p>A <strong>metric definition</strong> is everything needed to compute a metric the same way twice.</p>
+<h2>The parts</h2>
+<p>A definition has a name and seven parts.</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>The question it answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>expression</td>
+<td>What do you calculate?</td>
+</tr>
+<tr>
+<td>table</td>
+<td>From which table?</td>
+</tr>
+<tr>
+<td>filter</td>
+<td>Which rows count?</td>
+</tr>
+<tr>
+<td>time column</td>
+<td>Which date puts a row in a month?</td>
+</tr>
+<tr>
+<td>unit</td>
+<td>What is the number measured in?</td>
+</tr>
+<tr>
+<td>description</td>
+<td>What does it mean, in one plain sentence?</td>
+</tr>
+<tr>
+<td>owner</td>
+<td>Who do you ask?</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="A definition card named paid revenue lists seven parts: add up amount, fct_bookings, paid bookings only, booking date, US dollars, pending and cancelled left out, owner An. The marketing and sales dashboards both read from it and both show 1.20M." src="../../images/stage1/metric_anatomy/01_definition_card.png" /></p>
+<h2>A worked card: paid bookings</h2>
+<pre><code class="language-yaml">name: paid_bookings
+description: Number of bookings with status paid, by booking date. Pending and cancelled bookings are left out.
+expression: count(*)
+table: fct_bookings
+filter: status = 'paid'
+time_column: created_at
+unit: bookings
+owner: An
+</code></pre>
+<ul>
+<li><code>expression</code> counts rows.</li>
+<li><code>filter</code> is a SQL condition, without the word <code>WHERE</code>.</li>
+<li><code>time_column</code> is a column name from the table.</li>
+</ul>
+<h2>The time column matters</h2>
+<p>Take one made-up booking. A guest books on 30 March, pays on 2 April and stays on 10 May.</p>
+<table>
+<thead>
+<tr>
+<th>Time column</th>
+<th>Month that gets the money</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>booking date</td>
+<td>March</td>
+</tr>
+<tr>
+<td>payment date</td>
+<td>April</td>
+</tr>
+<tr>
+<td>stay date</td>
+<td>May</td>
+</tr>
+</tbody>
+</table>
+<p>The same booking lands in a different month for each choice. This course uses the booking date, <code>created_at</code>. It is the only one of the three dates in <code>fct_bookings</code>.</p>
+<h2>Where the definition lives</h2>
+<p>Common places:</p>
+<ul>
+<li>a <strong>view</strong> in the database</li>
+<li>a <strong>semantic layer</strong>, a tool that stores metric definitions and writes the SQL for them</li>
+<li>a YAML file</li>
+</ul>
+<p>The place matters less than there being only one.</p>
+<h2>A view as the shared definition</h2>
+<p>A <strong>view</strong> is a saved query with a name. It stores the SQL, not the rows, so it always reads the current data.</p>
+<p>This view defines paid bookings for each day:</p>
+<pre><code class="language-sql">CREATE OR REPLACE VIEW metric_daily_bookings AS
+SELECT created_at AS day, count(*) AS bookings
+FROM fct_bookings
+WHERE status = 'paid'
+GROUP BY day;
+</code></pre>
+<ul>
+<li><code>CREATE OR REPLACE VIEW</code> makes the view, or replaces it if it exists.</li>
+<li>The status rule is inside the view. Nobody who reads it has to remember the rule.</li>
+</ul>
+<p>Put that SQL in <code>scratch.sql</code> and run <code>python run_sql.py scratch.sql</code>. It prints:</p>
+<pre><code>Done. The last statement was not a SELECT.
+</code></pre>
+<p>Now replace the text in <code>scratch.sql</code> with a <code>SELECT</code> from the view, and run it again:</p>
+<pre><code class="language-sql">SELECT * FROM metric_daily_bookings
+ORDER BY day DESC
+LIMIT 3;
+</code></pre>
+<pre><code>┌────────────┬──────────┐
+│    day     │ bookings │
+│    date    │  int64   │
+├────────────┼──────────┤
+│ 2026-03-31 │       79 │
+│ 2026-03-30 │       77 │
+│ 2026-03-29 │      102 │
+└────────────┴──────────┘
+</code></pre>
+<p>You use the same two steps in this stage to run your own view and look at it.</p>
+<p>Write <code>AS</code> before an alias. This query leaves it out:</p>
+<pre><code class="language-sql">SELECT created_at day FROM fct_bookings;
+</code></pre>
+<pre><code>Parser Error: syntax error at or near &quot;day&quot;
+
+LINE 1: SELECT created_at day FROM fct_bookings;
+                          ^^^
+</code></pre>
+<p><code>day</code> is a keyword in DuckDB, so <code>created_at AS day</code> works and <code>created_at day</code> does not.</p>
+<h2>Changing a definition</h2>
+<p>A definition can change. When it does:</p>
+<ol>
+<li><strong>Announce it.</strong> Tell the people who read the number.</li>
+<li><strong>Date it.</strong> Write down when the new rule started.</li>
+<li><strong>Say what past numbers do.</strong> Either they are recalculated, or they keep the old rule.</li>
+</ol>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Giving only a name and a formula.</strong> Without a filter, two people count different rows.</li>
+<li><strong>Leaving out the time column.</strong> Monthly totals then differ between reports.</li>
+<li><strong>Copying the rule into every dashboard.</strong> One copy changes and the others do not.</li>
+<li><strong>Naming a team as owner.</strong> Name one person.</li>
+</ul>
+<h2>Run your work</h2>
+<p>For the exercises next, run a <code>.sql</code> file with <code>python run_sql.py &lt;file&gt;</code>, then check it from the course menu. The <code>.yml</code> card is not run with <code>run_sql.py</code>. Fill it in and check it.</p>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>
