@@ -154,6 +154,7 @@ WHERE v.visit_date = DATE '2025-12-12' AND v.channel = 'partner';
 
 - `paid` groups the bookings first, so it has at most one row for each day and channel.
 - The join now matches one row with one row. `visits` stays 141.
+- This day has bookings, so `JOIN` is enough. To keep rows without bookings, start from `fct_visits` and use `LEFT JOIN`.
 
 ## Dividing by zero
 

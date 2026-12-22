@@ -61,7 +61,7 @@ questions:
     type: multiple_choice
     prompt: "Why is the sum of monthly active guests larger than the guests of the quarter?"
     options:
-      a: "A guest of two months is counted twice"
+      a: "Guests who book in two months count twice"
       b: "Cancelled bookings are added back into the sum"
       c: "`count(DISTINCT ...)` is only an estimate here"
       d: "The quarter query skips the last day of March"
