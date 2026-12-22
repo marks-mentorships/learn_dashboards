@@ -18,10 +18,12 @@ People read a page from the top. Put the most important thing there.
 Here are two numbers for January 2026, side by side. Save this as `kpi_example.py` in the course folder:
 
 ```python
+import os
+
 import duckdb
 import streamlit as st
 
-DB = "data/homestay.duckdb"
+DB = os.environ.get("HOMESTAY_DB", "data/homestay.duckdb")
 
 
 def month_totals(first_day):
@@ -126,9 +128,16 @@ Both are correct. For a rate, show points and write `pp`, so the reader knows wh
 
 Every part of the page must answer to the same filter and the same definition. If the KPI counts paid bookings in Hue and the chart under it counts all cities, the reader stops trusting both.
 
-Write the shared rule once and pass the same value to every query:
+Write the shared rule once and pass the same value to every query. Save this as a new file, `city_example.py`:
 
 ```python
+import os
+
+import duckdb
+import streamlit as st
+
+DB = os.environ.get("HOMESTAY_DB", "data/homestay.duckdb")
+
 city = st.selectbox("City", ["Hanoi", "Hue"], key="city")
 
 PAID_JANUARY = """
@@ -146,6 +155,25 @@ with duckdb.connect(DB, read_only=True) as con:
 
 st.metric("Paid revenue", f"${total:,.0f}")
 st.dataframe(by_channel)
+```
+
+Run it:
+
+```bash
+streamlit run city_example.py
+```
+
+With `Hue` selected, you see (the rows may come in another order):
+
+```
+Paid revenue
+$22,970
+
+    channel   revenue
+0   partner      1470
+1   social       7460
+2   direct       5820
+3   search       8220
 ```
 
 The rows of the table add up to the KPI, for either city. Check that on your own pages: add up the parts and compare.

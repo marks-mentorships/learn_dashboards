@@ -24,10 +24,12 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 <p><img alt="A page in four bands, read from top to bottom. A KPI row for January 2026 shows paid revenue of 1,333,160 dollars, 2,947 paid bookings and an average booking value of 452 dollars. Below it are a monthly revenue trend, revenue bars by city, and a table of booking rows." src="../../images/stage6/page_order/01_four_bands.png" /></p>
 <h2>A KPI row in Streamlit</h2>
 <p>Here are two numbers for January 2026, side by side. Save this as <code>kpi_example.py</code> in the course folder:</p>
-<pre><code class="language-python">import duckdb
+<pre><code class="language-python">import os
+
+import duckdb
 import streamlit as st
 
-DB = &quot;data/homestay.duckdb&quot;
+DB = os.environ.get(&quot;HOMESTAY_DB&quot;, &quot;data/homestay.duckdb&quot;)
 
 
 def month_totals(first_day):
@@ -136,8 +138,15 @@ Cancellation rate
 <p>Both are correct. For a rate, show points and write <code>pp</code>, so the reader knows which one you mean.</p>
 <h2>One page, one filter set</h2>
 <p>Every part of the page must answer to the same filter and the same definition. If the KPI counts paid bookings in Hue and the chart under it counts all cities, the reader stops trusting both.</p>
-<p>Write the shared rule once and pass the same value to every query:</p>
-<pre><code class="language-python">city = st.selectbox(&quot;City&quot;, [&quot;Hanoi&quot;, &quot;Hue&quot;], key=&quot;city&quot;)
+<p>Write the shared rule once and pass the same value to every query. Save this as a new file, <code>city_example.py</code>:</p>
+<pre><code class="language-python">import os
+
+import duckdb
+import streamlit as st
+
+DB = os.environ.get(&quot;HOMESTAY_DB&quot;, &quot;data/homestay.duckdb&quot;)
+
+city = st.selectbox(&quot;City&quot;, [&quot;Hanoi&quot;, &quot;Hue&quot;], key=&quot;city&quot;)
 
 PAID_JANUARY = &quot;&quot;&quot;
     FROM fct_bookings
@@ -154,6 +163,19 @@ with duckdb.connect(DB, read_only=True) as con:
 
 st.metric(&quot;Paid revenue&quot;, f&quot;${total:,.0f}&quot;)
 st.dataframe(by_channel)
+</code></pre>
+<p>Run it:</p>
+<pre><code class="language-bash">streamlit run city_example.py
+</code></pre>
+<p>With <code>Hue</code> selected, you see (the rows may come in another order):</p>
+<pre><code>Paid revenue
+$22,970
+
+    channel   revenue
+0   partner      1470
+1   social       7460
+2   direct       5820
+3   search       8220
 </code></pre>
 <p>The rows of the table add up to the KPI, for either city. Check that on your own pages: add up the parts and compare.</p>
 <p>The page shows elements in the order your script calls them. So to move something up, move its code up. One exception: what you put in a column appears where you called <code>st.columns</code>, even if you fill the column later.</p>
