@@ -49,7 +49,7 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 <p>Choose the limit from how often the data loads. This course uses <strong>more than 2 days</strong>. Data that is 1 or 2 days old gets no warning. Data that is 3 days old does.</p>
 <p>The practice data ends in March 2026, so the course apps do not ask the clock for today. They use 2026-04-01, unless you set <code>HOMESTAY_TODAY</code>.</p>
 <h2>Definitions on the page</h2>
-<p>A <strong>definition</strong> says which rows a number counts. This course keeps every definition in one file, <code>metrics/metrics.yml</code>. The page reads it, so an edit to the file changes the page.</p>
+<p>A <strong>metric definition</strong> says how to compute a metric the same way twice, including which rows it counts. This course keeps every definition in one file, <code>metrics/metrics.yml</code>. The page reads it, so an edit to the file changes the page.</p>
 <p>You have two places to show a definition:</p>
 <ul>
 <li><code>help=</code> on <code>st.metric</code> adds a small question mark beside the label. The text appears when the reader points at it.</li>

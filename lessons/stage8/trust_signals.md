@@ -38,7 +38,7 @@ The practice data ends in March 2026, so the course apps do not ask the clock fo
 
 ## Definitions on the page
 
-A **definition** says which rows a number counts. This course keeps every definition in one file, `metrics/metrics.yml`. The page reads it, so an edit to the file changes the page.
+A **metric definition** says how to compute a metric the same way twice, including which rows it counts. This course keeps every definition in one file, `metrics/metrics.yml`. The page reads it, so an edit to the file changes the page.
 
 You have two places to show a definition:
 
