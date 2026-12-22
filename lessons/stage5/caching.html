@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Cache the queries</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Cache the queries</h1>
+<h2>The cost of reruns</h2>
+<p>Every click reruns the whole script, so every query runs again. This practice database answers fast. On a cloud warehouse, each query usually costs money and time, even when the answer has not changed.</p>
+<h2>st.cache_data</h2>
+<p>A <strong>cache</strong> keeps a result so it can be used again. Put the decorator <code>@st.cache_data</code> on the line above a function:</p>
+<pre><code class="language-python">@st.cache_data
+def load_revenue(city):
+    ...
+</code></pre>
+<p>Streamlit stores the result under the function&rsquo;s arguments (and the function&rsquo;s code). Call it again with the same arguments and you get the stored result. The function body does not run.</p>
+<p><img alt="Two reruns. In the first, the call load_revenue Hanoi passes through the cache to DuckDB. In the second, the same call stops at the cache, which has a clock that says ttl 600." src="../../images/stage5/caching/01_two_reruns.png" /></p>
+<h2>ttl: how long a result stays valid</h2>
+<p><strong>ttl</strong> means &ldquo;time to live&rdquo;. It is the number of seconds a stored result stays valid. After that, the next call runs the query again.</p>
+<pre><code class="language-python">@st.cache_data(ttl=3600)   # one hour
+</code></pre>
+<p>Without <code>ttl</code>, a result never expires. Yesterday&rsquo;s numbers can stay on screen until the app restarts. Choose the value from how often the data loads. Data that loads once a night does not need a limit of a few seconds.</p>
+<h2>All users share the cache</h2>
+<p>The cache belongs to the app, not to one browser tab. A result that Linh&rsquo;s click stored is also served to Hoa. Never cache a result that only one user may see, unless the user is one of the function&rsquo;s arguments.</p>
+<h2>st.cache_resource</h2>
+<p><code>@st.cache_resource</code> is for one shared object, such as a connection to a database server. It hands back the object itself, not a copy. This course opens DuckDB for each query, so it does not need it.</p>
+<h2>Clear the cache</h2>
+<ul>
+<li>In the browser, press <code>C</code>, then click <strong>Clear caches</strong> in the box that opens.</li>
+<li>In code, call <code>st.cache_data.clear()</code>.</li>
+</ul>
+<p>The next call of the function runs the query again.</p>
+<h2>Worked example</h2>
+<p>Replace everything in <code>scratch_app.py</code> with this:</p>
+<pre><code class="language-python">import os
+
+import duckdb
+import streamlit as st
+
+DB = os.environ.get(&quot;HOMESTAY_DB&quot;, &quot;data/homestay.duckdb&quot;)
+
+
+@st.cache_data(ttl=3600)
+def load_revenue(city):
+    print(f&quot;asking DuckDB for {city}&quot;)
+    with duckdb.connect(DB, read_only=True) as con:
+        sql = &quot;&quot;&quot;
+            SELECT sum(amount)
+            FROM fct_bookings
+            JOIN dim_listings USING (listing_id)
+            WHERE status = 'paid' AND city = ?
+              AND created_at BETWEEN DATE '2026-01-01' AND DATE '2026-01-31'
+        &quot;&quot;&quot;
+        return con.execute(sql, [city]).fetchone()[0]
+
+
+city = st.selectbox(&quot;City&quot;, [&quot;Hanoi&quot;, &quot;Da Nang&quot;])
+st.metric(&quot;Paid revenue, January 2026&quot;, f&quot;${load_revenue(city):,.0f}&quot;)
+</code></pre>
+<ul>
+<li><code>print(...)</code>: writes to the terminal, so you can see when the function body runs.</li>
+<li><code>fetchone()[0]</code>: the first value of the first row, without a DataFrame.</li>
+</ul>
+<p>Run it. Pick Da Nang, then Hanoi, then Da Nang again. The page shows <code>$445,970</code> for Hanoi and <code>$349,410</code> for Da Nang. The terminal shows only:</p>
+<pre><code>asking DuckDB for Hanoi
+asking DuckDB for Da Nang
+</code></pre>
+<p>One line for each city, not one for each click.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>No <code>ttl</code>.</strong> New data never reaches a page that already has a stored result.</li>
+<li><strong>Reading a value the function does not take as an argument.</strong> If the function uses a global <code>city</code>, the cache cannot tell the cities apart and can return the wrong one. Pass it in.</li>
+<li><strong>Forgetting that SQL and values are both arguments.</strong> A cached <code>query(sql, params)</code> stores one result for each pair.</li>
+<li><strong>Expecting a print on each click.</strong> A stored result does not run the function body.</li>
+</ul>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

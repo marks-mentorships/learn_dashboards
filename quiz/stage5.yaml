@@ -1,0 +1,113 @@
+topic: stage5
+questions:
+  - id: stage5_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: "A reader picks another city in an `st.selectbox`. What does Streamlit run?"
+    options:
+      a: "Only the line that draws the selectbox"
+      b: "The whole script, again from the top"
+      c: "Only the lines below the selectbox call"
+      d: "A callback function that Streamlit writes"
+    answer: b
+    explanation: |
+      Every widget change reruns the whole script from the first line. This time the `st.selectbox` call returns the new city.
+    related_item: how_streamlit_runs
+
+  - id: stage5_02
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Two apps are reading `homestay.duckdb` with `read_only=True`. What can happen?"
+    options:
+      a: "The second app fails with a lock error"
+      b: "Each app gets its own copy of the file"
+      c: "Both can read the file at the same time"
+      d: "The first app is closed by the second one"
+    answer: c
+    explanation: |
+      A DuckDB file accepts one writing process, or several reading ones. A lock error appears when one process holds the file open for writing.
+    related_item: how_streamlit_runs
+
+  - id: stage5_03
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Why pass a widget value to the query with `?` and not with an f-string?"
+    options:
+      a: "It is used as data and never read as SQL"
+      b: "The query result is stored for the next rerun"
+      c: "An f-string cannot hold text that has any spaces"
+      d: "DuckDB runs faster when a query has a `?` in it"
+    answer: a
+    explanation: |
+      With an f-string, a quote in a city name breaks the query, and an attacker can change what it reads. A parameter is never read as SQL.
+    related_item: city_filter
+
+  - id: stage5_04
+    difficulty: medium
+    type: multiple_choice
+    prompt: "`st.date_input` started with two dates. The reader has clicked a new start date only. What does the call return?"
+    options:
+      a: "The new start and the old end date"
+      b: "`None` until the end date is chosen"
+      c: "The same date twice, as two values"
+      d: "A tuple that holds only one date"
+    answer: d
+    explanation: |
+      Between the two clicks the app reruns with a tuple of one date. `start, end = dates` raises `ValueError` then, so check the length first.
+    related_item: date_filter
+
+  - id: stage5_05
+    difficulty: easy
+    type: multiple_choice
+    prompt: "A `sum(amount)` matches no rows. What does the DataFrame from `.df()` hold in that column?"
+    options:
+      a: "The integer `0`"
+      b: "The value `nan`"
+      c: "An empty string"
+      d: "No row at all"
+    answer: b
+    explanation: |
+      The sum of no rows is `NULL`, which arrives as `nan` in the DataFrame. There is still one row. `pd.isna` finds it.
+    related_item: date_filter
+
+  - id: stage5_06
+    difficulty: medium
+    type: multiple_choice
+    prompt: "`query(sql, params)` has `@st.cache_data`. When does a call return the stored result?"
+    options:
+      a: "When any earlier call came from the same user"
+      b: "When the database file has not changed since"
+      c: "When the arguments match an earlier call"
+      d: "When the SQL matches, whatever `params` holds"
+    answer: c
+    explanation: |
+      The cache looks up the result by the arguments (and the function's code). Other `params` mean another result. It does not watch the database file.
+    related_item: cache_queries
+
+  - id: stage5_07
+    difficulty: easy
+    type: multiple_choice
+    prompt: "What does `ttl=600` do in `@st.cache_data(ttl=600)`?"
+    options:
+      a: "A stored result stays valid for 600 seconds"
+      b: "The cache stores at most 600 results at once"
+      c: "A query is stopped after 600 seconds of work"
+      d: "The page reloads by itself every 600 seconds"
+    answer: a
+    explanation: |
+      `ttl` means time to live. After 600 seconds, the next call runs the query again. It does not reload the page.
+    related_item: cache_queries
+
+  - id: stage5_08
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Linh opens the app and fills the `st.cache_data` cache. Hoa then asks for the same data. What happens?"
+    options:
+      a: "Hoa's session runs the query again for her"
+      b: "Hoa sees an error until Linh closes the app"
+      c: "Hoa gets the result only if she is Linh's admin"
+      d: "Hoa gets the result that Linh's visit stored"
+    answer: d
+    explanation: |
+      By default, all users of the app share the cache. A result that only one user may see needs the user in the function's arguments.
+    related_item: caching

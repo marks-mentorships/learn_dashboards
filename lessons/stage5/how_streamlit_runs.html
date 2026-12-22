@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>How Streamlit runs your script</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>How Streamlit runs your script</h1>
+<p>Linh wants a page she can open, not a query result in your terminal. <strong>Streamlit</strong> is a Python library that turns a script into a web page. This stage builds such pages on the practice database.</p>
+<h2>A script, not a server program</h2>
+<p>You write no routes, no HTML and no callbacks. You write a script. Streamlit runs it from top to bottom, and each <code>st.</code> call draws one thing on the page, in the order of the calls.</p>
+<p>Start an app from the repo root, with the virtual environment active:</p>
+<pre><code class="language-bash">streamlit run scratch_app.py
+</code></pre>
+<p>The page opens in your browser. If it does not, go to <code>http://localhost:8501</code>. Press <strong>Ctrl + C</strong> in the terminal to stop the app.</p>
+<h2>Reruns</h2>
+<p>A <strong>widget</strong> is a control on the page, such as a list of choices or a date picker. When the reader changes a widget, Streamlit runs the <strong>whole script again</strong> from the first line. That is called a <strong>rerun</strong>. This time the widget call returns the new value.</p>
+<p><img alt="A loop in four steps: the script runs from top to bottom, the page appears, the reader picks Hanoi in the City list, and the script runs again from the top. The changed value, Hanoi, is highlighted." src="../../images/stage5/how_streamlit_runs/01_rerun_loop.png" /></p>
+<p>So a variable in your script does not live on from one run to the next. Every run computes it again.</p>
+<h2>The pieces</h2>
+<table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Draws</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>st.title("All time")</code></td>
+<td>a large heading</td>
+</tr>
+<tr>
+<td><code>st.metric("Paid bookings", "34,118")</code></td>
+<td>a label with one big value</td>
+</tr>
+<tr>
+<td><code>st.dataframe(table)</code></td>
+<td>a table from a pandas DataFrame</td>
+</tr>
+<tr>
+<td><code>st.altair_chart(chart)</code></td>
+<td>a chart made with Altair</td>
+</tr>
+</tbody>
+</table>
+<h2>Opening DuckDB</h2>
+<p>The app reads the database like this:</p>
+<pre><code class="language-python">with duckdb.connect(DB, read_only=True) as con:
+    ...
+</code></pre>
+<ul>
+<li><code>read_only=True</code>: the app can read but cannot change the data.</li>
+<li><code>with</code>: the connection closes at the end of the block, so the app does not hold the file between queries.</li>
+</ul>
+<p>A DuckDB file accepts <strong>one writing process, or several reading ones</strong>. While another program has the file open for writing, the app fails:</p>
+<pre><code>IOException: IO Error: Could not set lock on file &quot;.../data/homestay.duckdb&quot;: Conflicting lock is held in ...
+</code></pre>
+<p>Close the other program, or wait for it to finish. Then reload the page.</p>
+<h2>The query() helper</h2>
+<p>All later apps start with these lines.</p>
+<pre><code class="language-python">import os
+
+import duckdb
+import streamlit as st
+
+DB = os.environ.get(&quot;HOMESTAY_DB&quot;, &quot;data/homestay.duckdb&quot;)
+
+
+def query(sql, params=None):
+    with duckdb.connect(DB, read_only=True) as con:
+        return con.execute(sql, params).df()
+</code></pre>
+<ul>
+<li><code>os.environ.get(...)</code>: use the path in the environment variable <code>HOMESTAY_DB</code> if it is set, else the course database. The checker uses this to point your app at another copy of the data.</li>
+<li><code>sql</code>: the query text.</li>
+<li><code>params</code>: values for the <code>?</code> marks in the query. The next lesson uses them. <code>None</code> means no values.</li>
+<li><code>.df()</code>: return the result as a pandas DataFrame.</li>
+</ul>
+<p><code>data/homestay.duckdb</code> is a path from the folder you are in. That is why you run apps from the repo root.</p>
+<h2>Worked example</h2>
+<p>Save the helper above in a new file, <code>scratch_app.py</code>, in the repo root. Add these lines below it:</p>
+<pre><code class="language-python">st.title(&quot;All time&quot;)
+paid = query(&quot;SELECT count(*) AS bookings FROM fct_bookings WHERE status = 'paid'&quot;)
+st.metric(&quot;Paid bookings&quot;, f&quot;{paid['bookings'][0]:,.0f}&quot;)
+</code></pre>
+<ul>
+<li><code>paid['bookings'][0]</code>: the column <code>bookings</code>, first row.</li>
+<li><code>:,.0f</code>: add thousands separators and show no decimals.</li>
+</ul>
+<p>Run <code>streamlit run scratch_app.py</code>. The page shows:</p>
+<pre><code>All time
+Paid bookings
+34,118
+</code></pre>
+<p>A table works the same way. Add:</p>
+<pre><code class="language-python">march = query(&quot;&quot;&quot;
+    SELECT channel, count(*) AS bookings
+    FROM fct_bookings
+    WHERE status = 'paid' AND created_at BETWEEN DATE '2026-03-01' AND DATE '2026-03-31'
+    GROUP BY channel
+    ORDER BY channel
+&quot;&quot;&quot;)
+st.dataframe(march, hide_index=True)
+</code></pre>
+<p>Save and reload the page. Under the metric you now see:</p>
+<table>
+<thead>
+<tr>
+<th>channel</th>
+<th>bookings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>direct</td>
+<td>660</td>
+</tr>
+<tr>
+<td>partner</td>
+<td>257</td>
+</tr>
+<tr>
+<td>search</td>
+<td>1143</td>
+</tr>
+<tr>
+<td>social</td>
+<td>719</td>
+</tr>
+</tbody>
+</table>
+<p><code>hide_index=True</code> hides the row numbers that pandas adds.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Running the app with <code>python</code>.</strong> <code>python scratch_app.py</code> draws no page. Use <code>streamlit run</code>.</li>
+<li><strong>Running from another folder.</strong> The app then cannot find <code>data/homestay.duckdb</code>. <code>cd</code> to the repo root first.</li>
+<li><strong>Keeping one connection open for the whole app.</strong> It holds the file, so <code>python data/build.py</code> cannot write to it. Use <code>with</code> inside <code>query()</code>.</li>
+<li><strong>Expecting a variable to survive a click.</strong> Each rerun starts from the first line.</li>
+</ul>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

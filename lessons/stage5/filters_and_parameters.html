@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Filters that reach the query</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Filters that reach the query</h1>
+<p>Hoa asks for March bookings from social. Bao asks for the same number for another channel. A widget lets each of them choose, and the query must follow the choice.</p>
+<h2>A widget returns a value</h2>
+<pre><code class="language-python">channel = st.selectbox(&quot;Channel&quot;, [&quot;direct&quot;, &quot;partner&quot;, &quot;search&quot;, &quot;social&quot;], key=&quot;channel&quot;)
+</code></pre>
+<ul>
+<li><code>"Channel"</code>: the label on the page.</li>
+<li>The list: the choices. The first one is selected when the page opens.</li>
+<li><code>key="channel"</code>: a stable name for the widget. The checker finds the widget by it.</li>
+<li><code>channel</code>: the chosen text. After the reader picks another one, the script reruns and this holds the new text.</li>
+</ul>
+<h2>Options come from the data</h2>
+<p>Do not type the list by hand. A new value in the data would be missing from it. Ask the database:</p>
+<pre><code class="language-python">channels = query(&quot;SELECT DISTINCT channel FROM fct_bookings ORDER BY channel&quot;)[&quot;channel&quot;].tolist()
+channel = st.selectbox(&quot;Channel&quot;, channels, key=&quot;channel&quot;)
+</code></pre>
+<p><code>.tolist()</code> turns the column into a plain Python list.</p>
+<h2>Parameters</h2>
+<p>Put a <code>?</code> in the SQL where a value goes. Pass the values as a list, in the same order as the marks.</p>
+<pre><code class="language-python">query(&quot;SELECT count(*) AS bookings FROM fct_bookings WHERE channel = ?&quot;, [channel])
+</code></pre>
+<p><img alt="The value social moves from the Channel list into the question mark of a query, and the result 719 travels back to the metric Paid bookings." src="../../images/stage5/filters_and_parameters/01_value_into_query.png" /></p>
+<p>Never build SQL from widget text with an f-string:</p>
+<pre><code class="language-python">f&quot;... WHERE city = '{city}'&quot;   # do not do this
+</code></pre>
+<ul>
+<li>A quote in a name breaks it. For a city named <code>Vung Tau's Coast</code>, the quote after <code>Tau</code> ends the text early, and DuckDB stops with a <code>Parser Error</code>.</li>
+<li>An attacker who can send their own text can change what the query reads.</li>
+</ul>
+<p>With <code>?</code>, the value is always data. It is never read as SQL.</p>
+<h2>An &ldquo;All&rdquo; choice</h2>
+<p>Add one extra option in front of the list:</p>
+<pre><code class="language-python">channel = st.selectbox(&quot;Channel&quot;, [&quot;All channels&quot;, *channels], key=&quot;channel&quot;)
+</code></pre>
+<p><code>*channels</code> puts every item of the list here. The filter then needs one rule:</p>
+<pre><code class="language-sql">AND (? = 'All channels' OR channel = ?)
+</code></pre>
+<p>The rule has two marks, so pass the value twice: <code>[channel, channel]</code>. With <code>All channels</code>, the first part is true for every row. With <code>social</code>, only social rows pass.</p>
+<h2>A date range</h2>
+<p><code>st.date_input</code> with two dates as its starting value lets the reader choose a range. It returns a <strong>tuple</strong>:</p>
+<pre><code class="language-python">from datetime import date
+
+picked = st.date_input(&quot;Visit dates&quot;, (date(2026, 1, 1), date(2026, 1, 31)), key=&quot;visit_dates&quot;)
+</code></pre>
+<p>The reader clicks the start first, then the end. Between the two clicks, the app reruns and the tuple holds <strong>only one date</strong>. So check its length before you use both:</p>
+<pre><code class="language-python">if len(picked) &lt; 2:
+    st.warning(&quot;Waiting for the second date.&quot;)
+    st.stop()
+first_day, last_day = picked
+</code></pre>
+<p><code>st.stop()</code> ends the run at that line. Nothing below it is drawn.</p>
+<h2>No rows</h2>
+<p><code>count(*)</code> over no rows is <code>0</code>. <code>sum()</code> over no rows is <code>NULL</code>. In a DataFrame, that <code>NULL</code> becomes <code>nan</code> (&ldquo;not a number&rdquo;), and a formatted metric shows <code>$nan</code>.</p>
+<p>Partner sites send no traffic on Mondays, so 2 March 2026 has no paid partner booking:</p>
+<pre><code class="language-python">total = query(&quot;&quot;&quot;
+    SELECT sum(amount) AS revenue FROM fct_bookings
+    WHERE status = 'paid' AND channel = 'partner' AND created_at = DATE '2026-03-02'
+&quot;&quot;&quot;)[&quot;revenue&quot;][0]
+st.write(f&quot;${total:,.0f}&quot;)
+</code></pre>
+<pre><code>$nan
+</code></pre>
+<p><code>pd.isna(total)</code> is true for such a value (<code>import pandas as pd</code>). Test for it, and tell the reader in words, for example with <code>st.info(...)</code>.</p>
+<h2>Worked example</h2>
+<p>Put this below the <code>query()</code> helper in <code>scratch_app.py</code>:</p>
+<pre><code class="language-python">channels = query(&quot;SELECT DISTINCT channel FROM fct_bookings ORDER BY channel&quot;)[&quot;channel&quot;].tolist()
+channel = st.selectbox(&quot;Channel&quot;, [&quot;All channels&quot;, *channels], key=&quot;channel&quot;)
+result = query(&quot;&quot;&quot;
+    SELECT count(*) AS bookings
+    FROM fct_bookings
+    WHERE status = 'paid'
+      AND created_at BETWEEN DATE '2026-03-01' AND DATE '2026-03-31'
+      AND (? = 'All channels' OR channel = ?)
+&quot;&quot;&quot;, [channel, channel])
+st.metric(&quot;Paid bookings&quot;, f&quot;{result['bookings'][0]:,.0f}&quot;)
+</code></pre>
+<p>The page opens on <code>All channels</code> and shows <code>2,779</code>. Pick <code>social</code> and it shows <code>719</code>.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>One value for two marks.</strong> DuckDB needs one value for each <code>?</code>.</li>
+<li><strong>Quotes around the mark.</strong> <code>'?'</code> is the text &ldquo;?&rdquo;, not a parameter. Write <code>?</code> alone.</li>
+<li><strong>Unpacking the dates at once.</strong> <code>first_day, last_day = picked</code> raises <code>ValueError</code> while only one date is chosen.</li>
+<li><strong>Testing a sum with <code>== None</code>.</strong> The value is <code>nan</code>, so the test is false. Use <code>pd.isna</code>.</li>
+</ul>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>
