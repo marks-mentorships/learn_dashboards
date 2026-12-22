@@ -8,7 +8,7 @@ def answers():
 
 
 def test_branch():
-    if str(answers().get("branch")).strip() != "conversion":
+    if str(answers().get("branch")).strip().lower() != "conversion":
         pytest.fail("`branch` is not the one that moved most. Compare the change in percent, not in units.")
 
 

@@ -1,9 +1,8 @@
-import ast
-
 import duckdb
 import pytest
+from streamlit.runtime.caching.cache_data_api import _data_caches
 
-from verifier.checks import ROOT, check_metric, no_error, run_app, scalar, widget
+from verifier.checks import check_metric, no_error, run_app, scalar, widget
 
 APP = "exercises/stage5/cache_queries.py"
 MARCH = """SELECT count(*) FROM fct_bookings JOIN dim_listings USING (listing_id)
@@ -26,9 +25,7 @@ def test_same_question_is_not_asked_twice(monkeypatch):
 
 
 def test_ten_minute_limit():
-    tree = ast.parse((ROOT / APP).read_text())
-    limits = [ast.unparse(k.value) for node in ast.walk(tree) if isinstance(node, ast.Call)
-              and ast.unparse(node.func).endswith("cache_data") for k in node.keywords if k.arg == "ttl"]
-    allowed = ("600", "600.0", "60 * 10", "10 * 60", "'10m'", "'600s'", "'10min'", "'10 minutes'")
-    if not any(limit in allowed or limit.endswith("timedelta(minutes=10)") for limit in limits):
+    run_app(APP)
+    limits = [cache.fresh_ttl_seconds for caches in _data_caches._function_caches.values() for cache in caches.values()]
+    if limits != [600]:
         pytest.fail("Give the cache a limit of 10 minutes: @st.cache_data(ttl=600).")

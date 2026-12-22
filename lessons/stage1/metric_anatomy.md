@@ -22,20 +22,20 @@ A definition has a name and seven parts.
 
 ![A definition card named paid revenue lists seven parts: add up amount, fct_bookings, paid bookings only, booking date, US dollars, pending and cancelled left out, owner An. The marketing and sales dashboards both read from it and both show 1.20M.](../../images/stage1/metric_anatomy/01_definition_card.png)
 
-## A worked card: paid bookings
+## A worked card: social visits
 
 ```yaml
-name: paid_bookings
-description: Number of bookings with status paid, by booking date.
-expression: count(*)
-table: fct_bookings
-filter: status = 'paid'
-time_column: created_at
-unit: bookings
-owner: An
+name: social_visits
+description: Number of visits that came from social media, by day.
+expression: sum(visits)
+table: fct_visits
+filter: channel = 'social'
+time_column: visit_date
+unit: visits
+owner: Hoa
 ```
 
-- `expression` counts rows.
+- `expression` adds up the `visits` column.
 - `filter` is a SQL condition, without the word `WHERE`.
 - `time_column` is a column name from the table.
 

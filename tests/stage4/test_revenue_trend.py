@@ -22,5 +22,6 @@ def test_titles():
     spec, _ = one_chart(run_app(APP))
     if not has_text(spec.get("title")):
         pytest.fail("Write a chart title that says what the reader sees.")
-    if "USD" not in str(spec["encoding"].get("y", {}).get("title")):
+    y = spec["encoding"].get("y", {})
+    if "USD" not in str(y.get("title") or (y.get("axis") or {}).get("title")):
         pytest.fail('Give the y axis a title with the unit: title="Paid revenue (USD)".')

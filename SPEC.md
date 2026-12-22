@@ -480,8 +480,9 @@ def check_sql(rel, reference, kind, ordered=False, tol=1e-4, then=None):
     for got, want in zip(rows, want_rows):
         for i, name in enumerate(want_columns):
             if not _same(got[i], want[i], tol):
-                label = ", ".join(str(want[k]) for k in keys) or "the only row"
-                pytest.fail(f"{_where(kind)}Row {label}: {name} is {got[i]}, expected {want[i]}.")
+                label = ", ".join(str(want[k]) for k in keys)
+                has, needs = ("NULL" if v is None else v for v in (got[i], want[i]))
+                pytest.fail(f"{_where(kind)}{f'Row {label}: ' if label else ''}{name} is {has}, expected {needs}.")
 
 
 def scalar(sql, kind="course"):
@@ -573,7 +574,20 @@ def zero_based(channel):
     """True when a quantitative axis starts at zero (the default for bars)."""
     scale = channel.get("scale") or {}
     domain = scale.get("domain")
-    return scale.get("zero") is not False and (not isinstance(domain, list) or min(domain) == 0)
+    start = min(domain) if isinstance(domain, list) else scale.get("domainMin", 0)
+    return scale.get("zero") is not False and start == 0
+
+
+def largest_first(channel, data):
+    """True when horizontal bars are sorted by revenue, largest first, in any of the ways Altair allows."""
+    sort = channel.get("sort")
+    ranked = data.sort_values("revenue", ascending=False)[channel["field"]].tolist()
+    if isinstance(sort, dict):
+        by = (sort.get("field"), sort.get("encoding"))
+        return sort.get("order") == "descending" and by in (("revenue", None), (None, "x"))
+    if "sort" in channel and sort is None:  # keeps the order of the rows
+        return data[channel["field"]].tolist() == ranked
+    return sort in ("-x", ranked)
 ```
 
 ## Tests for contributors
@@ -685,11 +699,14 @@ with duckdb.connect(DB, read_only=True) as con:
 st.title("Homestay")
 st.metric("Listings", listings)
 ```
-**Check.** AppTest runs the app. It needs a title that reads `Homestay` and one metric `Listings` that shows 120. The untouched file shows an empty page and fails both.
+**Check.** AppTest runs the app. It needs a title that reads `Homestay` and one metric `Listings` that shows 120, and 90 on a copy with fewer listings. The untouched file shows an empty page and fails both.
 ```python test
+import shutil
+
+import duckdb
 import pytest
 
-from verifier.checks import check_metric, run_app, scalar
+from verifier.checks import check_metric, db, run_app, scalar
 
 APP = "exercises/stage0/hello_app.py"
 
@@ -702,6 +719,14 @@ def test_title():
 
 def test_listings_metric():
     check_metric(run_app(APP), "Listings", scalar("SELECT count(*) FROM dim_listings"))
+
+
+def test_number_comes_from_the_database(tmp_path):
+    copy = shutil.copy(db(), tmp_path / "fewer.duckdb")
+    with duckdb.connect(str(copy)) as con:
+        con.execute("DELETE FROM dim_listings WHERE listing_id > 90")
+    if run_app(APP, HOMESTAY_DB=str(copy)).metric[0].value != "90":
+        pytest.fail("Pass the variable `listings` as the value, not a typed number.")
 ```
 **Hints.** 1. Streamlit draws what you call, from top to bottom. The two TODO lines need one call each. 2. `st.title` takes the text. `st.metric` takes a label first and a value second. 3. `st.title("Homestay")` and `st.metric("Listings", listings)`.
 
@@ -823,7 +848,7 @@ def test_gap_by_status(kind):
 **Goal.** Name the parts a metric definition needs so that two people cannot read it differently.
 **Outline.** 1. *A name is not a definition.* 2. *The parts*: expression, table, filter, time column, unit, description, owner. 3. *The time column matters*: booking date, payment date and stay date can put one booking in three different months (a made-up booking, since `fct_bookings` has only `created_at`). This course uses the booking date `created_at`. 4. *Where the definition lives*: one view, one semantic layer (a tool that stores metric definitions and writes the SQL) or one YAML file. The place matters less than there being one. 5. *A view as the shared definition*: `CREATE OR REPLACE VIEW ... AS SELECT ...`. In DuckDB write `AS` before an alias such as `day`: `created_at AS day`. Without `AS` it is a syntax error, because `day` is a keyword. 6. *Changing a definition*: announce it, date it, and say what past numbers do.
 **Diagram.** One definition card with the seven labelled parts, and two dashboards reading from it, both showing 1.20M.
-**Worked example.** A filled-in definition card for *paid bookings* (`count(*)`, `fct_bookings`, `status = 'paid'`, `created_at`, bookings, An).
+**Worked example.** A filled-in definition card for *social visits* (`sum(visits)`, `fct_visits`, `channel = 'social'`, `visit_date`, visits, Hoa), so the exercise is not given away.
 
 ### `metric_spec` — exercise — Write the definition card
 
@@ -941,7 +966,7 @@ JOIN dim_listings AS l USING (listing_id)
 WHERE b.status = 'paid'
 GROUP BY day, l.city;
 ```
-**Check.** The checker runs the file, then selects everything from `metric_daily_revenue` and compares every row with its own query. The untouched view has no `city`. A view without the paid rule returns other amounts.
+**Check.** The checker runs the file, then selects everything from `metric_daily_revenue` and compares every row with its own query. It must be a view, not a table. The untouched view has no `city`. A view without the paid rule returns other amounts.
 ```sql wrong
 CREATE OR REPLACE VIEW metric_daily_revenue AS
 SELECT created_at AS day, city, sum(amount) AS revenue
@@ -951,7 +976,7 @@ WHERE status <> 'cancelled' GROUP BY day, city;
 ```python test
 import pytest
 
-from verifier.checks import KINDS, check_sql
+from verifier.checks import KINDS, check_sql, scalar
 
 
 @pytest.mark.parametrize("kind", KINDS)
@@ -960,6 +985,8 @@ def test_view_holds_paid_revenue(kind):
         SELECT created_at AS day, city, sum(amount) AS revenue
         FROM fct_bookings JOIN dim_listings USING (listing_id) WHERE status = 'paid' GROUP BY ALL""",
               kind, then="SELECT * FROM metric_daily_revenue")
+    if not scalar("SELECT count(*) FROM duckdb_views() WHERE view_name = 'metric_daily_revenue'", kind):
+        pytest.fail("Create metric_daily_revenue as a view: CREATE OR REPLACE VIEW ... AS SELECT ...")
 ```
 **Hints.** 1. Two changes: a join to get the city, and a filter for the paid rule. The filter belongs inside the view, so nobody has to remember it. 2. `JOIN dim_listings USING (listing_id)` brings in `city`. Add `city` to both `SELECT` and `GROUP BY`. 3. After the join add `WHERE status = 'paid'`, then `GROUP BY day, city`.
 
@@ -1441,7 +1468,7 @@ def answers():
 
 
 def test_branch():
-    if str(answers().get("branch")).strip() != "conversion":
+    if str(answers().get("branch")).strip().lower() != "conversion":
         pytest.fail("`branch` is not the one that moved most. Compare the change in percent, not in units.")
 
 
@@ -1678,7 +1705,7 @@ chart = (
 )
 st.altair_chart(chart)
 ```
-**Check.** The verifier reads the Vega-Lite specification that Streamlit sends to the browser: mark `line`, x `month` temporal, y `revenue` quantitative with a title that contains `USD`, a chart title without `TODO`, and 15 rows of data. The untouched file has the wrong mark, type and titles.
+**Check.** The verifier reads the Vega-Lite specification that Streamlit sends to the browser: mark `line`, x `month` temporal, y `revenue` quantitative with a title (on the encoding or its axis) that contains `USD`, a chart title without `TODO`, and 15 rows of data. The untouched file has the wrong mark, type and titles.
 ```python test
 import pytest
 
@@ -1704,7 +1731,8 @@ def test_titles():
     spec, _ = one_chart(run_app(APP))
     if not has_text(spec.get("title")):
         pytest.fail("Write a chart title that says what the reader sees.")
-    if "USD" not in str(spec["encoding"].get("y", {}).get("title")):
+    y = spec["encoding"].get("y", {})
+    if "USD" not in str(y.get("title") or (y.get("axis") or {}).get("title")):
         pytest.fail('Give the y axis a title with the unit: title="Paid revenue (USD)".')
 ```
 **Hints.** 1. All four changes are inside the `chart = (...)` block. 2. The letter after the colon is the type: `month:N` treats dates as names, `month:T` treats them as time. `alt.Y` takes a `title`. 3. `.mark_line()`, `x=alt.X("month:T")`, `y=alt.Y("revenue:Q", title="Paid revenue (USD)")`, and your own sentence in `title=`.
@@ -1786,7 +1814,7 @@ chart = (
 )
 st.altair_chart(chart)
 ```
-**Check.** Mark `bar`; `city` on y; `revenue` on x; no `zero=False` and no domain that starts above 0; the sort on y is `"-x"` (also accepted: `alt.EncodingSortField` on `revenue`, descending, or an explicit list of cities in the right order). The untouched file fails all three.
+**Check.** Mark `bar`; `city` on y; `revenue` on x; no `zero=False` and no domain that starts above 0; the sort on y is `"-x"` (also accepted: `alt.EncodingSortField` on `revenue` or `alt.SortByEncoding` on `x`, descending, an explicit list of cities in the right order, or `None` with ranked rows). The untouched file fails all three.
 ```python wrong
 import os
 
@@ -1806,7 +1834,7 @@ st.altair_chart(alt.Chart(by_city).mark_bar().encode(x="revenue:Q", y="city:N"))
 ```python test
 import pytest
 
-from verifier.checks import KINDS, mark, one_chart, run_app, zero_based
+from verifier.checks import KINDS, largest_first, mark, one_chart, run_app, zero_based
 
 APP = "exercises/stage4/ranked_bars.py"
 
@@ -1816,7 +1844,7 @@ def bars(kind="course"):
     if mark(spec) != "bar":
         pytest.fail("Keep mark_bar. This chart compares categories.")
     x, y = spec["encoding"].get("x", {}), spec["encoding"].get("y", {})
-    if (x.get("field"), y.get("field")) != ("revenue", "city"):
+    if (x.get("field"), x.get("type"), y.get("field")) != ("revenue", "quantitative", "city"):
         pytest.fail("Put revenue on x and city on y.")
     return x, y, data
 
@@ -1830,16 +1858,11 @@ def test_bars_start_at_zero():
 @pytest.mark.parametrize("kind", KINDS)
 def test_largest_city_first(kind):
     _, y, data = bars(kind)
-    ranked = data.sort_values("revenue", ascending=False)["city"].tolist()
-    sort = y.get("sort")
-    by_field = isinstance(sort, dict) and (sort.get("field"), sort.get("order")) == ("revenue", "descending")
-    # sort=None keeps the row order, so it passes only when the rows are already ranked
-    rows_ranked = "sort" in y and sort is None and data["city"].tolist() == ranked
-    if not (sort == "-x" or by_field or sort == ranked or rows_ranked):
+    if not largest_first(y, data):
         pytest.fail('Sort the cities by revenue, largest first: alt.Y("city:N", sort="-x"). '
                     "By default Altair sorts names by the alphabet.")
 ```
-**Hints.** 1. Swap the two encodings first, then look at the scale, then at the order. 2. Without a `scale`, Altair starts bars at zero. An `ORDER BY` in the query does not help: Altair sorts names itself unless you pass `sort`. 3. `x=alt.X("revenue:Q", title="Paid revenue (USD)")` and `y=alt.Y("city:N", title=None, sort="-x")`
+**Hints.** 1. Swap the two encodings first, then look at the scale, then at the order. 2. Without a `scale`, Altair starts bars at zero. An `ORDER BY` in the query does not help: Altair sorts names itself unless you pass `sort`. 3. `x=alt.X("revenue:Q", title="Paid revenue (USD)"),` and `y=alt.Y("city:N", title=None, sort="-x")`
 
 ### `highlight_one` — exercise — Make one line stand out
 
@@ -1916,7 +1939,7 @@ chart = (
 )
 st.altair_chart(chart)
 ```
-**Check.** Mark `line`; `detail` is `city`; `color` has a condition whose test names `Da Nang` with one value, and another value `lightgray` for the rest. `alt.condition(...)` produces the same specification and also passes. The untouched file colors by `city` and fails. Leaving out `detail` joins all cities into one zigzag line and fails.
+**Check.** Mark `line`; `detail` is `city`; `color` has a condition whose test names `Da Nang` with one value, and another value `lightgray` for the rest. The reversed test (`!=`, with the two colors swapped) passes too; `!=` without the swap fails. `alt.condition(...)` produces the same specification and also passes. The untouched file colors by `city` and fails. Leaving out `detail` joins all cities into one zigzag line and fails.
 ```python wrong
 import os
 
@@ -1959,10 +1982,15 @@ def test_only_da_nang_has_a_color():
     color = encoding().get("color") or {}
     condition = color.get("condition") or {}
     condition = condition[0] if isinstance(condition, list) else condition
-    if "Da Nang" not in str(condition.get("test")) or not condition.get("value"):
+    test = str(condition.get("test"))
+    if "Da Nang" not in test or not condition.get("value") or not color.get("value"):
         pytest.fail("Give Da Nang its own color with alt.when(alt.datum.city == \"Da Nang\").")
-    if str(color.get("value")).lower() not in ("lightgray", "lightgrey") or condition["value"] == color.get("value"):
-        pytest.fail('Draw the other cities in lightgray: .otherwise(alt.value("lightgray")).')
+    da_nang, others = condition["value"], color["value"]
+    if (test.count("!") + test.count("'not'")) % 2:  # the test picks the other cities
+        da_nang, others = others, da_nang
+    gray = ("lightgray", "lightgrey", "#d3d3d3")
+    if others.lower() not in gray or da_nang.lower() in gray:
+        pytest.fail("Draw the other five cities in lightgray, and Da Nang in one strong color.")
 ```
 **Hints.** 1. Color now answers one question: is this Da Nang or not? 2. `alt.when(test).then(alt.value("...")).otherwise(alt.value("..."))` picks one of two fixed colors. The test compares `alt.datum.city` with a name. 3. `detail="city:N", color=alt.when(alt.datum.city == "Da Nang").then(alt.value("#6d28d9")).otherwise(alt.value("lightgray"))`
 
@@ -2421,7 +2449,7 @@ result = query("""
 """, [city, city])
 st.metric("Paid bookings", f"{result['bookings'][0]:,.0f}")
 ```
-**Check.** The test replaces `duckdb.connect` with a version that counts calls. It opens the app, selects Hanoi, then goes back to All cities: that last step must open no connection, and the metric must be right each time. A second test reads the source with `ast` and wants a `ttl` of 600 seconds on `st.cache_data` (`ttl=600`, `ttl="10m"` or a `timedelta`). Time is never measured. The untouched file opens two connections on every click.
+**Check.** The test replaces `duckdb.connect` with a version that counts calls. It opens the app, selects Hanoi, then goes back to All cities: that last step must open no connection, and the metric must be right each time. A second test reads the resolved `ttl` from Streamlit's cache registry and wants 600 seconds, however it is written. Time is never measured. The untouched file opens two connections on every click.
 ```python wrong
 import os
 
@@ -2447,12 +2475,11 @@ result = query("""
 st.metric("Paid bookings", f"{result['bookings'][0]:,.0f}")
 ```
 ```python test
-import ast
-
 import duckdb
 import pytest
+from streamlit.runtime.caching.cache_data_api import _data_caches
 
-from verifier.checks import ROOT, check_metric, no_error, run_app, scalar, widget
+from verifier.checks import check_metric, no_error, run_app, scalar, widget
 
 APP = "exercises/stage5/cache_queries.py"
 MARCH = """SELECT count(*) FROM fct_bookings JOIN dim_listings USING (listing_id)
@@ -2475,11 +2502,9 @@ def test_same_question_is_not_asked_twice(monkeypatch):
 
 
 def test_ten_minute_limit():
-    tree = ast.parse((ROOT / APP).read_text())
-    limits = [ast.unparse(k.value) for node in ast.walk(tree) if isinstance(node, ast.Call)
-              and ast.unparse(node.func).endswith("cache_data") for k in node.keywords if k.arg == "ttl"]
-    allowed = ("600", "600.0", "60 * 10", "10 * 60", "'10m'", "'600s'", "'10min'", "'10 minutes'")
-    if not any(limit in allowed or limit.endswith("timedelta(minutes=10)") for limit in limits):
+    run_app(APP)
+    limits = [cache.fresh_ttl_seconds for caches in _data_caches._function_caches.values() for cache in caches.values()]
+    if limits != [600]:
         pytest.fail("Give the cache a limit of 10 minutes: @st.cache_data(ttl=600).")
 ```
 **Hints.** 1. One decorator above `def query` is enough. Nothing else in the file has to change. 2. A decorator is a line that starts with `@`. `st.cache_data` takes `ttl` in seconds. 3. `@st.cache_data(ttl=600)`
@@ -2672,7 +2697,7 @@ left.metric("Paid revenue", f"${march['revenue']:,.0f}", f"{growth:+.1%}")
 points = 100 * (march["cancellation_rate"] - february["cancellation_rate"])
 right.metric("Cancellation rate", f"{march['cancellation_rate']:.1%}", f"{points:+.1f} pp", delta_color="inverse")
 ```
-**Check.** On the course data the deltas are +17.6% (green) and -1.5 pp (green). On the second dataset revenue falls by 11.3%, so that delta must be negative and red. The test reads the color Streamlit computed. The untouched file has no deltas.
+**Check.** On the course data the deltas are +17.6% (green) and -1.5 pp (green). On the second dataset revenue falls by 11.3%, so that delta must be negative and red. The test reads the color Streamlit computed, and wants a sign and the unit (`%` or `pp`). A copy with extra cancellations in March must turn the second delta red. The untouched file has no deltas.
 ```python wrong
 import os
 
@@ -2690,22 +2715,30 @@ st.metric("Paid revenue", f"${b['revenue']:,.0f}", f"{b['revenue'] / a['revenue'
 st.metric("Cancellation rate", f"{b['rate']:.1%}", f"{100 * (b['rate'] - a['rate']):+.1f} pp")
 ```
 ```python test
+import shutil
+
+import duckdb
 import pytest
 from streamlit.proto.Metric_pb2 import Metric
 
-from verifier.checks import KINDS, metric, number, run_app, scalar
+from verifier.checks import KINDS, db, metric, number, run_app, scalar
 
 APP = "exercises/stage6/kpi_delta.py"
 
 
-def month(value, number_, kind):
-    return scalar(f"SELECT {value} FROM fct_bookings WHERE created_at >= '2026-01-01' AND month(created_at) = {number_}", kind)
+RATE = "100.0 * count(*) FILTER (WHERE status = 'cancelled') / count(*)"
 
 
-def check_delta(at, label, want, up_is_good, kind):
+def month(value, number_):
+    return f"SELECT {value} FROM fct_bookings WHERE created_at >= '2026-01-01' AND month(created_at) = {number_}"
+
+
+def check_delta(at, label, want, up_is_good, unit):
     element = metric(at, label)
     if not element.delta:
         pytest.fail(f"{label} has no delta. It is the third argument of st.metric.")
+    if not element.delta.startswith(("+", "-")) or unit.strip() not in element.delta:
+        pytest.fail(f"The delta of {label} is {element.delta}. Write it with a sign and the unit {unit}, such as {want:+.1f}{unit}.")
     if abs(number(element.delta) - want) > 0.051:
         pytest.fail(f"The delta of {label} is {element.delta}, expected {want:+.1f}.")
     good = (want > 0) == up_is_good
@@ -2716,13 +2749,21 @@ def check_delta(at, label, want, up_is_good, kind):
 @pytest.mark.parametrize("kind", KINDS)
 def test_revenue_delta(kind):
     paid = "sum(amount) FILTER (WHERE status = 'paid')"
-    check_delta(run_app(APP, kind), "Paid revenue", 100 * (month(paid, 3, kind) / month(paid, 2, kind) - 1), True, kind)
+    want = 100 * (scalar(month(paid, 3), kind) / scalar(month(paid, 2), kind) - 1)
+    check_delta(run_app(APP, kind), "Paid revenue", want, True, "%")
 
 
 @pytest.mark.parametrize("kind", KINDS)
 def test_cancellation_delta(kind):
-    rate = "100.0 * count(*) FILTER (WHERE status = 'cancelled') / count(*)"
-    check_delta(run_app(APP, kind), "Cancellation rate", month(rate, 3, kind) - month(rate, 2, kind), False, kind)
+    check_delta(run_app(APP, kind), "Cancellation rate", scalar(month(RATE, 3), kind) - scalar(month(RATE, 2), kind), False, " pp")
+
+
+def test_more_cancellations_are_red(tmp_path):
+    copy = shutil.copy(db(), tmp_path / "bad_march.duckdb")
+    with duckdb.connect(str(copy)) as con:
+        con.execute("UPDATE fct_bookings SET status = 'cancelled' WHERE created_at >= '2026-03-01' AND booking_id % 5 = 0")
+        march, february = (con.execute(month(RATE, n)).fetchone()[0] for n in (3, 2))
+    check_delta(run_app(APP, HOMESTAY_DB=str(copy)), "Cancellation rate", march - february, False, " pp")
 ```
 **Hints.** 1. The delta is the third argument of `metric`, after the label and the value. It can be text. 2. In a format string `+` always writes the sign: `f"{growth:+.1%}"`. For points, multiply the difference of the two rates by 100. 3. `f"{points:+.1f} pp", delta_color="inverse"` as the last two arguments of the cancellation metric.
 
@@ -2778,6 +2819,7 @@ st.altair_chart(
     .mark_bar()
     .encode(x=alt.X("revenue:Q", title="USD"), y=alt.Y("city:N", sort="-x", title=None))
 )
+# `month` is text here, such as 2026-03. The type O (ordinal) keeps such names in order.
 st.altair_chart(
     alt.Chart(trend, title="Paid revenue by month")
     .mark_line(point=True)
@@ -3167,19 +3209,21 @@ def test_every_city(app_path):
         at.selectbox(key="city").select(city).run()
         assert not at.exception, city
 ```
-**Check.** The same method as `metric_test`. The broken copies are made from `apps/revenue_app.py` by replacing one line: one also counts pending bookings, one ignores the city, one raises an error for Hue only. The untouched file has one test, which passes on every broken copy.
+**Check.** The same method as `metric_test`. The broken copies are made from `apps/revenue_app.py` by replacing one line: one also counts pending bookings, one ignores the city, one raises an error for Hoi An only (not the last option, so the check must be inside the loop). The untouched file has one test, which passes on every broken copy.
 ```python wrong
 from streamlit.testing.v1 import AppTest
 
 
 def test_opens(app_path):
     at = AppTest.from_file(app_path, default_timeout=30).run()
+    assert not at.exception
     assert at.metric[0].value == "$1,200,000"
 
 
 def test_hanoi(app_path):
     at = AppTest.from_file(app_path, default_timeout=30).run()
     at.selectbox(key="city").select("Hanoi").run()
+    assert not at.exception
     assert at.metric[0].value == "$394,020"
 
 
@@ -3187,6 +3231,7 @@ def test_every_city(app_path):
     at = AppTest.from_file(app_path, default_timeout=30).run()
     for city in at.selectbox(key="city").options:
         at.selectbox(key="city").select(city).run()
+    assert not at.exception
 ```
 ```python test
 import importlib.util
@@ -3199,8 +3244,8 @@ from verifier.checks import ROOT, db
 FILE = "exercises/stage7/app_test.py"
 BROKEN = {
     "counts_pending_bookings": ("status = 'paid'", "status IN ('paid', 'pending')"),
-    "ignores_the_city_filter": ("city = ?)", "city <> ?)"),
-    "stops_with_an_error_for_Hue": ("row = query(", "if city == 'Hue':\n    raise ValueError('no data')\nrow = query("),
+    "ignores_the_city_filter": ("OR city = ?)", "OR ? IS NOT NULL)"),
+    "stops_with_an_error_for_Hoi_An": ("row = query(", "if city == 'Hoi An':\n    raise ValueError('no data')\nrow = query("),
 }
 
 
@@ -3303,11 +3348,26 @@ age = (TODAY - data_through).days
 if age > 2:
     st.warning(f"The data is {age} days old.")
 ```
-**Check.** Four runs: today 1 day after the data (caption, no warning), exactly 2 days (no warning), 9 days (warning with `9`), and a copy of the data that ends on 2026-03-20 with today 2026-04-01 (caption `2026-03-20`, warning with `12`). The untouched file shows no date.
+**Check.** Five runs: today 1 day after the data (caption, no warning), exactly 2 days (no warning), 3 and 9 days (warning with the number), and a copy of the data that ends on 2026-03-20 with today 2026-04-01 (caption `2026-03-20`, warning with `12`). The untouched file shows no date.
 ```python wrong
+import os
+from datetime import date
+
+import duckdb
 import streamlit as st
 
-st.caption("Data through 2026-03-31")
+DB = os.environ.get("HOMESTAY_DB", "data/homestay.duckdb")
+TODAY = date.fromisoformat(os.environ.get("HOMESTAY_TODAY", "2026-04-01"))
+
+st.title("Homestay revenue")
+
+with duckdb.connect(DB, read_only=True) as con:
+    data_through = con.execute("SELECT max(created_at) FROM fct_bookings").fetchone()[0]
+
+st.caption(f"Data through {data_through}")
+age = (TODAY - data_through).days
+if age >= 7:
+    st.warning(f"The data is {age} days old.")
 ```
 ```python test
 import re
@@ -3332,7 +3392,7 @@ def check_page(through, age, **env):
         pytest.fail(f"Show one st.warning with the number of days ({age}) when the data is {age} days old.")
 
 
-@pytest.mark.parametrize("today, age", [("2026-04-01", 1), ("2026-04-02", 2), ("2026-04-09", 9)])
+@pytest.mark.parametrize("today, age", [("2026-04-01", 1), ("2026-04-02", 2), ("2026-04-03", 3), ("2026-04-09", 9)])
 def test_note_and_warning(today, age):
     check_page("2026-03-31", age, HOMESTAY_TODAY=today)
 
@@ -3433,6 +3493,7 @@ import yaml
 from verifier.checks import ROOT, metric, run_app
 
 APP = "exercises/stage8/definitions_panel.py"
+SHOWS_TEXT = ("markdown", "caption", "text", "header", "subheader", "info", "table", "dataframe")
 
 
 @pytest.fixture
@@ -3458,7 +3519,8 @@ def test_definitions_expander(page):
     panels = [e for e in at.expander if e.label == "Definitions"]
     if len(panels) != 1:
         pytest.fail('Add one st.expander("Definitions").')
-    text = " ".join(str(e.value) for kind in ("markdown", "caption", "text") for e in panels[0].get(kind))
+    shown = [e.value for kind in SHOWS_TEXT for e in panels[0].get(kind)]
+    text = " ".join(v.to_csv() if hasattr(v, "to_csv") else str(v) for v in shown)
     for m in metrics:
         for field in ("label", "description", "owner"):
             if m[field] not in text:
@@ -3537,7 +3599,8 @@ The helpers are ready. Build the page in this order:
    Each has its description from metrics.yml as help=.
 4. A line chart of paid revenue by month for the chosen city (15 months; columns month and revenue).
 5. A bar chart of March 2026 paid revenue by channel for the chosen city (columns channel and revenue),
-   starting at zero, largest first. The bars must add up to the Paid revenue metric.
+   revenue on x and channel on y, starting at zero, largest first.
+   The bars must add up to the Paid revenue metric.
 """
 
 import os
@@ -3631,7 +3694,7 @@ st.altair_chart(
     .encode(x=alt.X("revenue:Q", title="Paid revenue (USD)"), y=alt.Y("channel:N", sort="-x", title=None))
 )
 ```
-**Check.** AppTest selects All cities, Da Nang and Hue on both datasets. Each time: the three metrics are right and carry their tooltip, the line chart has 15 months that match the database, and the bars start at zero and add up to the KPI. One more test checks the title, the caption date and the order selectbox, metrics, line, bar. The untouched file has only the title.
+**Check.** AppTest selects All cities, Da Nang and Hue on both datasets. Each time: the three metrics are right and carry their tooltip, the line chart has 15 months that match the database, and the bars are horizontal, start at zero, are sorted largest first and add up to the KPI. Other tests check the title, the order selectbox, metrics, line, bar, and, on a copy with other data, that the caption date and the cities are read from the database. The untouched file has only the title.
 ```python wrong
 import os
 
@@ -3650,11 +3713,14 @@ st.metric("Paid bookings", f"{len(march):,}")
 st.metric("Average booking value", f"${march['amount'].mean():,.0f}")
 ```
 ```python test
+import shutil
+
+import duckdb
 import pytest
 import yaml
 
-from verifier.checks import (KINDS, ROOT, charts, check_metric, mark, metric, no_error, run_app, scalar, widget,
-                             zero_based)
+from verifier.checks import (KINDS, ROOT, charts, check_metric, db, largest_first, mark, metric, no_error, run_app,
+                             scalar, widget, zero_based)
 
 APP = "exercises/stage8/ship_dashboard.py"
 METRICS = {"Paid revenue": "sum(amount)", "Paid bookings": "count(*)", "Average booking value": "avg(amount)"}
@@ -3685,8 +3751,11 @@ def test_every_part_follows_the_city(kind):
         spec, bars = drawn(at, "bar")
         if abs(bars["revenue"].sum() - paid("sum(amount)", city, kind, march)) > 1:
             pytest.fail(f"The channel bars do not add up to the Paid revenue metric for {city}.")
-        if not zero_based(spec["encoding"]["x"]) or not spec["encoding"]["y"].get("sort"):
-            pytest.fail('Start the bars at zero and sort them: revenue on x, alt.Y("channel:N", sort="-x").')
+        x, y = spec["encoding"].get("x", {}), spec["encoding"].get("y", {})
+        if (x.get("field"), y.get("field")) != ("revenue", "channel"):
+            pytest.fail("In the bar chart, put revenue on x and channel on y.")
+        if not zero_based(x) or not largest_first(y, bars):
+            pytest.fail('Start the bars at zero and sort them, largest first: alt.Y("channel:N", sort="-x").')
 
 
 def test_page():
@@ -3698,6 +3767,19 @@ def test_page():
     for m in yaml.safe_load((ROOT / "metrics" / "metrics.yml").read_text())["metrics"]:
         if metric(at, m["label"]).help != m["description"]:
             pytest.fail(f"Pass the description of {m['label']} as help=.")
+
+
+def test_page_reads_the_data(tmp_path):
+    copy = shutil.copy(db(), tmp_path / "late.duckdb")
+    with duckdb.connect(str(copy)) as con:
+        con.execute("DELETE FROM fct_bookings WHERE created_at > DATE '2026-03-20'")
+        con.execute("UPDATE dim_listings SET city = 'Can Tho' WHERE city = 'Hue'")
+    at = run_app(APP, HOMESTAY_DB=str(copy))
+    if not any("Data through 2026-03-20" in c.value for c in at.caption):
+        pytest.fail("Read the date in the caption from the data: the last booking date, not a typed date.")
+    options = list(widget(at, "selectbox", "city").options)
+    if options[0] != "All cities" or "Can Tho" not in options:
+        pytest.fail('The options are "All cities" first, then the cities read from the database.')
 
 
 def test_reading_order():

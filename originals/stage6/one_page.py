@@ -45,6 +45,7 @@ st.altair_chart(
     .mark_bar()
     .encode(x=alt.X("revenue:Q", title="USD"), y=alt.Y("city:N", sort="-x", title=None))
 )
+# `month` is text here, such as 2026-03. The type O (ordinal) keeps such names in order.
 st.altair_chart(
     alt.Chart(trend, title="Paid revenue by month")
     .mark_line(point=True)

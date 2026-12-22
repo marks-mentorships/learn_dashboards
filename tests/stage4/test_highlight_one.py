@@ -22,7 +22,12 @@ def test_only_da_nang_has_a_color():
     color = encoding().get("color") or {}
     condition = color.get("condition") or {}
     condition = condition[0] if isinstance(condition, list) else condition
-    if "Da Nang" not in str(condition.get("test")) or not condition.get("value"):
+    test = str(condition.get("test"))
+    if "Da Nang" not in test or not condition.get("value") or not color.get("value"):
         pytest.fail("Give Da Nang its own color with alt.when(alt.datum.city == \"Da Nang\").")
-    if str(color.get("value")).lower() not in ("lightgray", "lightgrey") or condition["value"] == color.get("value"):
-        pytest.fail('Draw the other cities in lightgray: .otherwise(alt.value("lightgray")).')
+    da_nang, others = condition["value"], color["value"]
+    if (test.count("!") + test.count("'not'")) % 2:  # the test picks the other cities
+        da_nang, others = others, da_nang
+    gray = ("lightgray", "lightgrey", "#d3d3d3")
+    if others.lower() not in gray or da_nang.lower() in gray:
+        pytest.fail("Draw the other five cities in lightgray, and Da Nang in one strong color.")

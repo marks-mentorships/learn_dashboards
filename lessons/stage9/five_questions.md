@@ -4,7 +4,7 @@ Linh asks: should we buy a tool, or keep our own app? A demo always looks good. 
 
 A **BI (business intelligence) tool** is a product that lets people read, filter and share data without writing an app. Hoa opens it and builds her own chart. Nobody writes Python for her.
 
-![A clipboard with five ticked boxes is held next to a screen labelled "any BI tool": speaks SQL, data stays put, team can run it, modeling layer (highlighted), fits ELT.](../../images/stage9/five_questions/01_checklist.png)
+![A clipboard with five ticked boxes is held next to a screen labelled "any BI tool": speaks SQL, data queried in place, our team can run it, modeling layer (highlighted), built for ELT.](../../images/stage9/five_questions/01_checklist.png)
 
 ## The five questions
 
@@ -24,7 +24,7 @@ The names in the first column are used in the exercises.
 
 ## Why the fourth question matters most
 
-Without a modeling layer, each person writes the definition again in each chart. Hoa counts pending bookings. Bao does not. You are back to two numbers called Revenue.
+Without a modeling layer, each person writes the definition again in each chart. Hoa counts paid bookings only. Bao counts pending ones too. You are back to two numbers called Revenue.
 
 This matters so much that the team treats it as a **must-have**: a tool without it is out. The next lesson shows how that works.
 

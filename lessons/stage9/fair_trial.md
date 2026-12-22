@@ -89,10 +89,6 @@ Bamboo scored more than 0 on `modeling_layer`, so it stays in. The exercise does
 python run_sql.py exercises/stage9/score_tools.sql
 ```
 
-## Where to go next
-
-The capstone course is the next step. There you build the whole path from the app database to a dashboard.
-
 ## After this course
 
 The next exercise is the last one. After it, learn these next:

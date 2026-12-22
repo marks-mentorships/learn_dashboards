@@ -1,8 +1,11 @@
+import shutil
+
+import duckdb
 import pytest
 import yaml
 
-from verifier.checks import (KINDS, ROOT, charts, check_metric, mark, metric, no_error, run_app, scalar, widget,
-                             zero_based)
+from verifier.checks import (KINDS, ROOT, charts, check_metric, db, largest_first, mark, metric, no_error, run_app,
+                             scalar, widget, zero_based)
 
 APP = "exercises/stage8/ship_dashboard.py"
 METRICS = {"Paid revenue": "sum(amount)", "Paid bookings": "count(*)", "Average booking value": "avg(amount)"}
@@ -33,8 +36,11 @@ def test_every_part_follows_the_city(kind):
         spec, bars = drawn(at, "bar")
         if abs(bars["revenue"].sum() - paid("sum(amount)", city, kind, march)) > 1:
             pytest.fail(f"The channel bars do not add up to the Paid revenue metric for {city}.")
-        if not zero_based(spec["encoding"]["x"]) or not spec["encoding"]["y"].get("sort"):
-            pytest.fail('Start the bars at zero and sort them: revenue on x, alt.Y("channel:N", sort="-x").')
+        x, y = spec["encoding"].get("x", {}), spec["encoding"].get("y", {})
+        if (x.get("field"), y.get("field")) != ("revenue", "channel"):
+            pytest.fail("In the bar chart, put revenue on x and channel on y.")
+        if not zero_based(x) or not largest_first(y, bars):
+            pytest.fail('Start the bars at zero and sort them, largest first: alt.Y("channel:N", sort="-x").')
 
 
 def test_page():
@@ -46,6 +52,19 @@ def test_page():
     for m in yaml.safe_load((ROOT / "metrics" / "metrics.yml").read_text())["metrics"]:
         if metric(at, m["label"]).help != m["description"]:
             pytest.fail(f"Pass the description of {m['label']} as help=.")
+
+
+def test_page_reads_the_data(tmp_path):
+    copy = shutil.copy(db(), tmp_path / "late.duckdb")
+    with duckdb.connect(str(copy)) as con:
+        con.execute("DELETE FROM fct_bookings WHERE created_at > DATE '2026-03-20'")
+        con.execute("UPDATE dim_listings SET city = 'Can Tho' WHERE city = 'Hue'")
+    at = run_app(APP, HOMESTAY_DB=str(copy))
+    if not any("Data through 2026-03-20" in c.value for c in at.caption):
+        pytest.fail("Read the date in the caption from the data: the last booking date, not a typed date.")
+    options = list(widget(at, "selectbox", "city").options)
+    if options[0] != "All cities" or "Can Tho" not in options:
+        pytest.fail('The options are "All cities" first, then the cities read from the database.')
 
 
 def test_reading_order():

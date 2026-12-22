@@ -10,8 +10,10 @@ The letter after the colon is the type: `month:N` treats dates as names, `month:
 
 ```python
 .mark_line()
-x=alt.X("month:T")
-y=alt.Y("revenue:Q", title="Paid revenue (USD)")
+.encode(
+    x=alt.X("month:T"),
+    y=alt.Y("revenue:Q", title="Paid revenue (USD)"),
+)
 ```
 
 Replace `TODO` in `title=` with your own sentence.

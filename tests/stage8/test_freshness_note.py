@@ -20,7 +20,7 @@ def check_page(through, age, **env):
         pytest.fail(f"Show one st.warning with the number of days ({age}) when the data is {age} days old.")
 
 
-@pytest.mark.parametrize("today, age", [("2026-04-01", 1), ("2026-04-02", 2), ("2026-04-09", 9)])
+@pytest.mark.parametrize("today, age", [("2026-04-01", 1), ("2026-04-02", 2), ("2026-04-03", 3), ("2026-04-09", 9)])
 def test_note_and_warning(today, age):
     check_page("2026-03-31", age, HOMESTAY_TODAY=today)
 

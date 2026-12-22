@@ -4,6 +4,7 @@ import yaml
 from verifier.checks import ROOT, metric, run_app
 
 APP = "exercises/stage8/definitions_panel.py"
+SHOWS_TEXT = ("markdown", "caption", "text", "header", "subheader", "info", "table", "dataframe")
 
 
 @pytest.fixture
@@ -29,7 +30,8 @@ def test_definitions_expander(page):
     panels = [e for e in at.expander if e.label == "Definitions"]
     if len(panels) != 1:
         pytest.fail('Add one st.expander("Definitions").')
-    text = " ".join(str(e.value) for kind in ("markdown", "caption", "text") for e in panels[0].get(kind))
+    shown = [e.value for kind in SHOWS_TEXT for e in panels[0].get(kind)]
+    text = " ".join(v.to_csv() if hasattr(v, "to_csv") else str(v) for v in shown)
     for m in metrics:
         for field in ("label", "description", "owner"):
             if m[field] not in text:

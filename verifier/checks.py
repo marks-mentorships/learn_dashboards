@@ -82,8 +82,9 @@ def check_sql(rel, reference, kind, ordered=False, tol=1e-4, then=None):
     for got, want in zip(rows, want_rows):
         for i, name in enumerate(want_columns):
             if not _same(got[i], want[i], tol):
-                label = ", ".join(str(want[k]) for k in keys) or "the only row"
-                pytest.fail(f"{_where(kind)}Row {label}: {name} is {got[i]}, expected {want[i]}.")
+                label = ", ".join(str(want[k]) for k in keys)
+                has, needs = ("NULL" if v is None else v for v in (got[i], want[i]))
+                pytest.fail(f"{_where(kind)}{f'Row {label}: ' if label else ''}{name} is {has}, expected {needs}.")
 
 
 def scalar(sql, kind="course"):
@@ -175,4 +176,17 @@ def zero_based(channel):
     """True when a quantitative axis starts at zero (the default for bars)."""
     scale = channel.get("scale") or {}
     domain = scale.get("domain")
-    return scale.get("zero") is not False and (not isinstance(domain, list) or min(domain) == 0)
+    start = min(domain) if isinstance(domain, list) else scale.get("domainMin", 0)
+    return scale.get("zero") is not False and start == 0
+
+
+def largest_first(channel, data):
+    """True when horizontal bars are sorted by revenue, largest first, in any of the ways Altair allows."""
+    sort = channel.get("sort")
+    ranked = data.sort_values("revenue", ascending=False)[channel["field"]].tolist()
+    if isinstance(sort, dict):
+        by = (sort.get("field"), sort.get("encoding"))
+        return sort.get("order") == "descending" and by in (("revenue", None), (None, "x"))
+    if "sort" in channel and sort is None:  # keeps the order of the rows
+        return data[channel["field"]].tolist() == ranked
+    return sort in ("-x", ranked)

@@ -14,7 +14,7 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 <h1>Five questions for any BI tool</h1>
 <p>Linh asks: should we buy a tool, or keep our own app? A demo always looks good. Judge a tool by how it fits your team, not by its demo.</p>
 <p>A <strong>BI (business intelligence) tool</strong> is a product that lets people read, filter and share data without writing an app. Hoa opens it and builds her own chart. Nobody writes Python for her.</p>
-<p><img alt="A clipboard with five ticked boxes is held next to a screen labelled &quot;any BI tool&quot;: speaks SQL, data stays put, team can run it, modeling layer (highlighted), fits ELT." src="../../images/stage9/five_questions/01_checklist.png" /></p>
+<p><img alt="A clipboard with five ticked boxes is held next to a screen labelled &quot;any BI tool&quot;: speaks SQL, data queried in place, our team can run it, modeling layer (highlighted), built for ELT." src="../../images/stage9/five_questions/01_checklist.png" /></p>
 <h2>The five questions</h2>
 <p>A <strong>warehouse</strong> is the database that holds the company&rsquo;s data for analysis. In this course the DuckDB file plays that part.</p>
 <table>
@@ -56,7 +56,7 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8p
 <p>The names in the first column are used in the exercises.</p>
 <p><strong>ETL</strong> means extract, transform, load: clean the data first, then load small, finished files. <strong>ELT</strong> means extract, load, transform: load everything, then clean it inside the warehouse with SQL. A tool built for ETL expects small, clean extracts. A team that works the ELT way has large tables in the warehouse and wants the tool to query them there.</p>
 <h2>Why the fourth question matters most</h2>
-<p>Without a modeling layer, each person writes the definition again in each chart. Hoa counts pending bookings. Bao does not. You are back to two numbers called Revenue.</p>
+<p>Without a modeling layer, each person writes the definition again in each chart. Hoa counts paid bookings only. Bao counts pending ones too. You are back to two numbers called Revenue.</p>
 <p>This matters so much that the team treats it as a <strong>must-have</strong>: a tool without it is out. The next lesson shows how that works.</p>
 <h2>When a Streamlit app is enough</h2>
 <p>A Streamlit app is often enough when you have:</p>

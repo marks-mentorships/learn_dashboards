@@ -9,6 +9,6 @@ Without a `scale`, Altair starts bars at zero. An `ORDER BY` in the query does n
 ## Hint 3
 
 ```python
-x=alt.X("revenue:Q", title="Paid revenue (USD)")
-y=alt.Y("city:N", title=None, sort="-x")
+x=alt.X("revenue:Q", title="Paid revenue (USD)"),
+y=alt.Y("city:N", title=None, sort="-x"),
 ```

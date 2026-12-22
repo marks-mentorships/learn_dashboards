@@ -8,8 +8,8 @@ from verifier.checks import ROOT, db
 FILE = "exercises/stage7/app_test.py"
 BROKEN = {
     "counts_pending_bookings": ("status = 'paid'", "status IN ('paid', 'pending')"),
-    "ignores_the_city_filter": ("city = ?)", "city <> ?)"),
-    "stops_with_an_error_for_Hue": ("row = query(", "if city == 'Hue':\n    raise ValueError('no data')\nrow = query("),
+    "ignores_the_city_filter": ("OR city = ?)", "OR ? IS NOT NULL)"),
+    "stops_with_an_error_for_Hoi_An": ("row = query(", "if city == 'Hoi An':\n    raise ValueError('no data')\nrow = query("),
 }
 
 

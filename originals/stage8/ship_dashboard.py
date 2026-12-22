@@ -8,7 +8,8 @@ The helpers are ready. Build the page in this order:
    Each has its description from metrics.yml as help=.
 4. A line chart of paid revenue by month for the chosen city (15 months; columns month and revenue).
 5. A bar chart of March 2026 paid revenue by channel for the chosen city (columns channel and revenue),
-   starting at zero, largest first. The bars must add up to the Paid revenue metric.
+   revenue on x and channel on y, starting at zero, largest first.
+   The bars must add up to the Paid revenue metric.
 """
 
 import os
