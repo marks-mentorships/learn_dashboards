@@ -1,0 +1,113 @@
+topic: stage4
+questions:
+  - id: stage4_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: "Linh asks how daily visits moved over the last year. Which chart fits?"
+    options:
+      a: "A pie with one slice for each day"
+      b: "A line with the date on the x axis"
+      c: "A histogram of the daily counts"
+      d: "A scatter of visits against bookings"
+    answer: b
+    explanation: |
+      The question is about change over time, so use a line on a time axis. A histogram shows how values are spread and loses the order of the days.
+    related_item: question_to_chart
+
+  - id: stage4_02
+    difficulty: easy
+    type: multiple_choice
+    prompt: "Bao wants to rank the four channels by paid revenue for one month. Which chart fits?"
+    options:
+      a: "A line that joins the four channels"
+      b: "A histogram of all booking amounts"
+      c: "A single number with the total only"
+      d: "A bar chart sorted by the revenue"
+    answer: d
+    explanation: |
+      Ranking compares categories, and sorted bars show the order at a glance. A line suggests that one channel leads into the next.
+    related_item: pick_the_chart
+
+  - id: stage4_03
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Why must the value axis of a bar chart start at zero?"
+    options:
+      a: "The reader compares bar lengths"
+      b: "Altair cannot draw any other axis"
+      c: "Zero is needed to sort the bars"
+      d: "Without zero the title is hidden"
+    answer: a
+    explanation: |
+      The length of a bar stands for its value. Cut the axis and a difference of 1.24 times can look like 5.7 times.
+    related_item: ranked_bars
+
+  - id: stage4_04
+    difficulty: medium
+    type: multiple_choice
+    prompt: "When may the y axis start above zero?"
+    options:
+      a: "On a bar chart with small differences"
+      b: "On any chart that has a clear title"
+      c: "On a line chart read by its slope"
+      d: "On a stacked bar with many parts"
+    answer: c
+    explanation: |
+      On a line the reader looks at the slope, not at a length. Bars and stacked bars show values as lengths, so they start at zero.
+    related_item: honest_axes
+
+  - id: stage4_05
+    difficulty: easy
+    type: multiple_choice
+    prompt: "In Altair, what do `:T`, `:Q` and `:N` mean after a column name?"
+    options:
+      a: "Title, query and number"
+      b: "Time, number and name"
+      c: "Text, quarter and null"
+      d: "Total, count and name"
+    answer: b
+    explanation: |
+      `:T` is time, `:Q` is a quantitative value (a number) and `:N` is a nominal value (a name).
+    related_item: revenue_trend
+
+  - id: stage4_06
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Your query ends with `ORDER BY revenue DESC`, but the Altair bars appear from A to Z. Why?"
+    options:
+      a: "`.df()` shuffles the rows of the result"
+      b: "DuckDB ignores `ORDER BY` with `GROUP BY`"
+      c: "Altair sorts the names unless told otherwise"
+      d: "Altair bars can only ever be in A to Z order"
+    answer: c
+    explanation: |
+      By default Altair ignores the row order for a name axis. Pass `sort="-x"` to order horizontal bars by value.
+    related_item: ranked_bars
+
+  - id: stage4_07
+    difficulty: medium
+    type: multiple_choice
+    prompt: "You want the reader to notice Da Nang among six city lines. What do you do?"
+    options:
+      a: "One strong color for it, gray for the rest"
+      b: "Six bright colors and a longer legend"
+      c: "Red for Da Nang, green for the other cities"
+      d: "A second y axis used only for Da Nang"
+    answer: a
+    explanation: |
+      One color for one message: the strong color draws the eye and the gray lines stay as background. Red against green fails for some color blind readers.
+    related_item: highlight_one
+
+  - id: stage4_08
+    difficulty: hard
+    type: multiple_choice
+    prompt: "What is the main problem with a chart that has two y axes?"
+    options:
+      a: "Streamlit cannot show it in a browser"
+      b: "The x axis can no longer hold dates"
+      c: "Both lines must then use the same unit"
+      d: "The chosen scales can fake a relation"
+    answer: d
+    explanation: |
+      You pick both scales, so you can make any two lines cross or seem to move together. Draw two charts instead.
+    related_item: honest_axes

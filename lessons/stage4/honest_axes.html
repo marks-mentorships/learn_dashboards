@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Honest axes and quiet colors</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Honest axes and quiet colors</h1>
+<p>Every number on a chart can be correct while the chart still misleads. These are the choices that do it.</p>
+<h2>Bars start at zero</h2>
+<p>The <strong>length</strong> of a bar is its value. Cut the axis and the lengths stop meaning anything.</p>
+<p>In March 2026, Hanoi earned 394,020 USD and Da Nang 316,520 USD. Hanoi is 1.24 times Da Nang. Now start the axis at 300,000. Only the part above 300,000 is drawn: 94,020 for Hanoi and 16,520 for Da Nang. The Hanoi bar looks <strong>5.7 times</strong> as long.</p>
+<p><img alt="The six cities of March 2026 twice. Left: the axis starts at 15,000 and the cities are in alphabetical order, so Hue has almost no bar. Right: the axis starts at zero and the bars are sorted from Hanoi down to Hue." src="../../images/stage4/honest_axes/01_cut_and_zero.png" /></p>
+<p>In Altair a bar starts at zero unless you change the scale. This line cuts the axis:</p>
+<pre><code class="language-python">y=alt.Y(&quot;revenue:Q&quot;, scale=alt.Scale(domain=[300_000, 400_000]))
+</code></pre>
+<p>A cut bar chart also needs <code>mark_bar(clip=True)</code>, or the bars run out below the chart. If you see that setting, check the axis.</p>
+<p>A <strong>line</strong> may start somewhere else, because the reader looks at the slope, not at a length. Altair includes zero on a line chart too. Add <code>scale=alt.Scale(zero=False)</code> to let the axis start near the data, and keep the numbers on the axis visible.</p>
+<h2>Sort by value, and lay bars flat</h2>
+<p>Alphabetical order rarely means anything to the reader. Sort bars by value. Keep another order only when it has a meaning, such as months or age groups.</p>
+<p><strong>Horizontal bars</strong> leave room for long names. Put the names on <code>y</code> and the numbers on <code>x</code>:</p>
+<pre><code class="language-python">import altair as alt
+import duckdb
+import streamlit as st
+
+with duckdb.connect(&quot;data/homestay.duckdb&quot;, read_only=True) as con:
+    by_channel = con.execute(&quot;&quot;&quot;
+        SELECT channel, sum(amount) AS revenue
+        FROM fct_bookings
+        WHERE status = 'paid' AND created_at BETWEEN DATE '2026-03-01' AND DATE '2026-03-31'
+        GROUP BY channel
+    &quot;&quot;&quot;).df()
+
+st.altair_chart(
+    alt.Chart(by_channel, title=&quot;Paid revenue by channel, March 2026&quot;)
+    .mark_bar()
+    .encode(
+        x=alt.X(&quot;revenue:Q&quot;, title=&quot;Paid revenue (USD)&quot;),
+        y=alt.Y(&quot;channel:N&quot;, title=None, sort=&quot;-x&quot;),
+    )
+)
+</code></pre>
+<p>From top to bottom you see search, social, direct and partner.</p>
+<ul>
+<li><code>sort="-x"</code> orders the names by the <code>x</code> value, largest first.</li>
+<li>By default Altair ignores the order of your rows and sorts names by the alphabet. So <code>ORDER BY</code> in the query does not sort the bars.</li>
+<li><code>title=None</code> removes the axis title. The channel names need no label.</li>
+</ul>
+<h2>One color for one message</h2>
+<p>Four or six colors make the reader search a legend. Decide what you want to say. Draw that in one strong color and everything else in light gray.</p>
+<p>Here is paid revenue by month for each channel, with social as the message. Add this below the code above:</p>
+<pre><code class="language-python">with duckdb.connect(&quot;data/homestay.duckdb&quot;, read_only=True) as con:
+    monthly = con.execute(&quot;&quot;&quot;
+        SELECT date_trunc('month', created_at) AS month, channel, sum(amount) AS revenue
+        FROM fct_bookings
+        WHERE status = 'paid'
+        GROUP BY month, channel
+        ORDER BY month, channel
+    &quot;&quot;&quot;).df()
+
+st.altair_chart(
+    alt.Chart(monthly, title=&quot;Paid revenue: social and the other channels&quot;)
+    .mark_line()
+    .encode(
+        x=alt.X(&quot;month:T&quot;, title=&quot;Month&quot;),
+        y=alt.Y(&quot;revenue:Q&quot;, title=&quot;Paid revenue (USD)&quot;),
+        detail=&quot;channel:N&quot;,
+        color=alt.when(alt.datum.channel == &quot;social&quot;)
+        .then(alt.value(&quot;#6d28d9&quot;))
+        .otherwise(alt.value(&quot;lightgray&quot;)),
+    )
+)
+</code></pre>
+<p>You see three gray lines and one violet line. The violet one drops sharply in February 2026.</p>
+<ul>
+<li><code>alt.datum.channel</code> means &ldquo;the <code>channel</code> value of this row&rdquo;.</li>
+<li><code>alt.when(...).then(...).otherwise(...)</code> picks one of two values.</li>
+<li><code>alt.value(...)</code> is a fixed value, here a color, not a column.</li>
+<li><code>detail="channel:N"</code> draws one line for each channel. Without it, Altair no longer knows where one line ends and the next begins.</li>
+</ul>
+<p>The gray lines have no names now, so the title says what they are.</p>
+<h2>Color blindness</h2>
+<p>Some readers cannot tell red from green. Do not use those two colors alone to separate good from bad. A strong color against light gray differs in lightness too, so it still works.</p>
+<h2>Two y axes</h2>
+<p>A chart with a left axis and a right axis lets you choose both scales. By moving them you can make any two lines cross, or seem to move together. Draw two charts, one under the other.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li>Starting a bar chart above zero to &ldquo;show the difference better&rdquo;.</li>
+<li>Expecting <code>ORDER BY</code> to sort the bars.</li>
+<li>Giving every category its own color when only one matters.</li>
+<li>Fixing the color and forgetting <code>detail</code>, which joins all the rows into one zigzag.</li>
+</ul>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>

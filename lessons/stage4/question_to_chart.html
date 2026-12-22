@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>From question to chart</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>From question to chart</h1>
+<h2>Say the question first</h2>
+<p>An asks you for &ldquo;a chart of bookings&rdquo;. That is not enough to choose one. Ask what she wants to know, and say it as one question. The question picks the chart.</p>
+<h2>Six questions, six charts</h2>
+<table>
+<thead>
+<tr>
+<th>The question is about</th>
+<th>Example</th>
+<th>Chart</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>change over time</td>
+<td>How did visits change each day in March?</td>
+<td>line</td>
+</tr>
+<tr>
+<td>comparing categories</td>
+<td>Which channel brought the most bookings?</td>
+<td>bar</td>
+</tr>
+<tr>
+<td>parts of a total in a few periods</td>
+<td>How did the status mix split in each quarter?</td>
+<td>stacked bar</td>
+</tr>
+<tr>
+<td>the relation between two numbers</td>
+<td>Do days with more visits get more bookings?</td>
+<td>scatter</td>
+</tr>
+<tr>
+<td>how values are spread</td>
+<td>How many nights do most stays last?</td>
+<td>histogram</td>
+</tr>
+<tr>
+<td>one value now</td>
+<td>How many guests paid this month?</td>
+<td>single number</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Six small sketches, each with its question: a line for daily visits, bars for bookings by channel, stacked bars for the status mix by quarter, a scatter for visits and bookings, a histogram for nights per stay, and a single number, 1,989 guests in March 2026." src="../../images/stage4/question_to_chart/01_six_questions.png" /></p>
+<h2>Altair in one paragraph</h2>
+<p>This course draws charts with <strong>Altair</strong>, a Python library. You give it <strong>data</strong> (a DataFrame), a <strong>mark</strong> (the shape: <code>mark_line</code>, <code>mark_bar</code>) and <strong>encodings</strong> that connect columns to what you see: <code>x</code>, <code>y</code> and <code>color</code>. Each column has a type, written after a colon:</p>
+<ul>
+<li><code>:T</code> is <strong>time</strong>, such as <code>visit_date:T</code>. Dates sit on a time axis in order.</li>
+<li><code>:Q</code> is a <strong>number</strong> (quantitative), such as <code>bookings:Q</code>.</li>
+<li><code>:N</code> is a <strong>name</strong> (nominal), such as <code>channel:N</code>. Each value is a separate category.</li>
+</ul>
+<h2>A chart needs words</h2>
+<p>Give every chart a <strong>title</strong> that says what the reader sees. Give every axis a title with its <strong>unit</strong>, such as USD or count. A reader should not have to ask what the numbers are.</p>
+<h2>Worked example: bookings by channel</h2>
+<p>Which channel brought the most paid bookings in March 2026? This compares categories, so use bars. Save this as <code>channels.py</code> in the course folder:</p>
+<pre><code class="language-python">import altair as alt
+import duckdb
+import streamlit as st
+
+with duckdb.connect(&quot;data/homestay.duckdb&quot;, read_only=True) as con:
+    by_channel = con.execute(&quot;&quot;&quot;
+        SELECT channel, count(*) AS bookings
+        FROM fct_bookings
+        WHERE status = 'paid' AND created_at BETWEEN DATE '2026-03-01' AND DATE '2026-03-31'
+        GROUP BY channel
+    &quot;&quot;&quot;).df()
+
+chart = (
+    alt.Chart(by_channel, title=&quot;Search brought the most paid bookings in March 2026&quot;)
+    .mark_bar()
+    .encode(
+        x=alt.X(&quot;channel:N&quot;, title=&quot;Channel&quot;),
+        y=alt.Y(&quot;bookings:Q&quot;, title=&quot;Paid bookings (count)&quot;),
+    )
+)
+st.altair_chart(chart)
+</code></pre>
+<pre><code class="language-bash">streamlit run channels.py
+</code></pre>
+<ul>
+<li><code>duckdb.connect(..., read_only=True)</code> opens the database without changing it. <code>.df()</code> returns a DataFrame.</li>
+<li><code>alt.Chart(by_channel, title=...)</code> takes the data and the chart title.</li>
+<li><code>.mark_bar()</code> draws one bar for each row.</li>
+<li><code>x=alt.X("channel:N", ...)</code> puts the channel names across the page.</li>
+<li><code>y=alt.Y("bookings:Q", ...)</code> makes the height of each bar the number of bookings.</li>
+<li><code>st.altair_chart(chart)</code> shows the chart on the page.</li>
+</ul>
+<p>The page shows four bars: direct 660, partner 257, search 1,143 and social 719. They are in alphabetical order. The next lesson sorts them. Press <code>Ctrl+C</code> in the terminal to stop the app.</p>
+<h2>Pies</h2>
+<p>People compare lengths better than angles. In a pie with four channels, it is hard to see whether social (719) is bigger than direct (660). With bars it is easy. Use a bar chart when there are more than two or three parts.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li>Picking the chart from a menu before saying the question.</li>
+<li>Using bars with text labels for a long series of months. A trend needs a line on a time axis.</li>
+<li>Writing <code>:N</code> for a date. Altair then treats each date as a separate name.</li>
+<li>Leaving out the unit on an axis.</li>
+</ul>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>
