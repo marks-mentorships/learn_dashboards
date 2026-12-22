@@ -1,0 +1,113 @@
+topic: stage8
+questions:
+  - id: stage8_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: "A page says `Updated at 05:10`. What does that tell the reader for certain?"
+    options:
+      a: "Bookings up to 05:10 today are all on the page"
+      b: "Only that a job ran at that time of day"
+      c: "The numbers were tested and passed at 05:10"
+      d: "The last booking was made at 05:10 today"
+    answer: b
+    explanation: |
+      A job can run and load nothing new. `Data through 2026-03-31` comes from the data itself, so it says how far the data really reaches.
+    related_item: trust_signals
+
+  - id: stage8_02
+    difficulty: medium
+    type: multiple_choice
+    prompt: "How should you choose the age at which a page warns that its data is old?"
+    options:
+      a: "Use 2 days for every dashboard in every company"
+      b: "Pick the longest delay that has ever happened"
+      c: "Base it on how often the data is loaded"
+      d: "Warn on each visit, so that nobody is surprised"
+    answer: c
+    explanation: |
+      A limit fits the loading schedule: a delay that is normal for a weekly load is a fault for a daily one. This course uses more than 2 days. A warning that always shows gets ignored.
+    related_item: freshness_note
+
+  - id: stage8_03
+    difficulty: easy
+    type: multiple_choice
+    prompt: "Where should the text of a metric definition live?"
+    options:
+      a: "In one shared file that the pages read"
+      b: "Typed into each page next to the number"
+      c: "In a chat message that is pinned for the team"
+      d: "In the head of the person who wrote the query"
+    answer: a
+    explanation: |
+      With one file, `metrics/metrics.yml` in this course, one edit changes every page that reads it. Typed copies drift apart.
+    related_item: definitions_panel
+
+  - id: stage8_04
+    difficulty: easy
+    type: multiple_choice
+    prompt: "What does `help=` do in `st.metric`?"
+    options:
+      a: "Prints the text in large letters under the value"
+      b: "Adds a tooltip beside the label of the metric"
+      c: "Opens a documentation page in a new browser tab"
+      d: "Replaces the label when the value is missing"
+    answer: b
+    explanation: |
+      `help=` adds a small question mark. The reader points at it to read the text, so the page stays short.
+    related_item: definitions_panel
+
+  - id: stage8_05
+    difficulty: medium
+    type: multiple_choice
+    prompt: "Why does each dashboard need one named owner?"
+    options:
+      a: "Streamlit will not start an app that has no owner"
+      b: "So that nobody else is able to open the page"
+      c: "So that the database can run its queries faster"
+      d: "So a reader knows whom to ask and who fixes it"
+    answer: d
+    explanation: |
+      A named owner answers questions and repairs the page. When a whole team owns it, each person assumes another one will.
+    related_item: audit_dashboards
+
+  - id: stage8_06
+    difficulty: medium
+    type: multiple_choice
+    prompt: "A dashboard has an owner, but nobody has opened it in 90 days. What should happen to it under this course's rule?"
+    options:
+      a: "Retire it, because nobody is using it"
+      b: "Keep it, because somebody still owns it"
+      c: "Give it a second owner to promote it"
+      d: "Add a freshness warning and leave it up"
+    answer: a
+    explanation: |
+      An unused page still gets found, believed and maintained. Views decide this, so the rule applies with or without an owner.
+    related_item: audit_dashboards
+
+  - id: stage8_07
+    difficulty: medium
+    type: multiple_choice
+    prompt: "In SQL, what does `WHERE owner = NULL` return from `dashboard_catalog`?"
+    options:
+      a: "Every row that has no owner"
+      b: "No rows at all"
+      c: "Every row in the table"
+      d: "An error about the syntax"
+    answer: b
+    explanation: |
+      A comparison with `NULL` is never true, so the filter drops every row without any error. Write `owner IS NULL`.
+    related_item: audit_dashboards
+
+  - id: stage8_08
+    difficulty: easy
+    type: multiple_choice
+    prompt: "Paid revenue stops including pending bookings. What should readers be told?"
+    options:
+      a: "Nothing, as long as the new number is correct"
+      b: "Only that the dashboard was improved this week"
+      c: "The date, the old rule and the new rule"
+      d: "The full SQL of every query on the whole page"
+    answer: c
+    explanation: |
+      A number that moves without a reason looks like a bug. With the date and both rules, a reader can explain an old report that shows the old figure.
+    related_item: trust_signals

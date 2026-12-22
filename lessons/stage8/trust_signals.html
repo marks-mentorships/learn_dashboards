@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>What readers need to see</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>What readers need to see</h1>
+<p>Linh opens the dashboard when An is not there. She has three questions. How new is this? What does this number mean? Who do I ask? Put the answers on the page.</p>
+<p><img alt="A browser page titled Homestay revenue answers three questions: the caption &quot;Data through 2026-03-31&quot; says how new the data is, a tooltip on Paid bookings says what the number means, and the Definitions panel names An as the owner." src="../../images/stage8/trust_signals/01_three_questions.png" /></p>
+<h2>Freshness</h2>
+<p><strong>Freshness</strong> is how recent the data on the page is. Two notes look alike and mean different things:</p>
+<table>
+<thead>
+<tr>
+<th>Note</th>
+<th>What it really says</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Updated at 05:10</td>
+<td>A job ran at 05:10. It may have loaded nothing new.</td>
+</tr>
+<tr>
+<td>Data through 2026-03-31</td>
+<td>The last booking on the page is from 2026-03-31.</td>
+</tr>
+</tbody>
+</table>
+<p>Show the second one. Read the date from the data itself:</p>
+<pre><code class="language-sql">SELECT max(created_at) AS data_through FROM fct_bookings;
+</code></pre>
+<pre><code class="language-text">┌──────────────┐
+│ data_through │
+│     date     │
+├──────────────┤
+│ 2026-03-31   │
+└──────────────┘
+</code></pre>
+<h2>Warn when it is old</h2>
+<p>A reader may not notice an old date. So the page should warn them with <code>st.warning</code>.</p>
+<p>Choose the limit from how often the data loads. This course uses <strong>more than 2 days</strong>. Data that is 1 or 2 days old gets no warning. Data that is 3 days old does.</p>
+<p>The practice data ends in March 2026, so the course apps do not ask the clock for today. They use 2026-04-01, unless you set <code>HOMESTAY_TODAY</code>.</p>
+<h2>Definitions on the page</h2>
+<p>A <strong>definition</strong> says which rows a number counts. This course keeps every definition in one file, <code>metrics/metrics.yml</code>. The page reads it, so an edit to the file changes the page.</p>
+<p>You have two places to show a definition:</p>
+<ul>
+<li><code>help=</code> on <code>st.metric</code> adds a small question mark beside the label. The text appears when the reader points at it.</li>
+<li><code>st.expander</code> is a box that the reader opens with a click. It holds longer text, such as the full list of definitions.</li>
+</ul>
+<h3>Worked example</h3>
+<p>This is one entry of <code>metrics/metrics.yml</code>:</p>
+<pre><code class="language-yaml">  - label: Paid bookings
+    description: Number of bookings with status paid, by booking date.
+    owner: An
+    unit: bookings
+</code></pre>
+<p>The <code>description</code> becomes the tooltip. Written by hand, for one metric, it looks like this:</p>
+<pre><code class="language-python">st.metric(&quot;Paid bookings&quot;, &quot;2,779&quot;, help=&quot;Number of bookings with status paid, by booking date.&quot;)
+</code></pre>
+<ul>
+<li>The first argument is the label.</li>
+<li>The second is the value.</li>
+<li><code>help=</code> is the tooltip text.</li>
+</ul>
+<p>A real page does not type that sentence a second time. It takes it from the file, so the two can never differ.</p>
+<h2>An owner</h2>
+<p>An <strong>owner</strong> is the one person who answers questions about a metric or a dashboard, and fixes it when it breaks. Give one name, not a team list. In <code>metrics.yml</code>, An owns Paid bookings and Hoa owns Average booking value.</p>
+<h2>Retire dashboards</h2>
+<p>A dashboard that nobody uses does not go away. People still find it, believe it and have to maintain it. Check the view counts every quarter. Retire the pages that nobody opens.</p>
+<h2>Tell readers when a definition changes</h2>
+<p>A number that moves without a reason looks like a bug. Write down three things: the date, the old rule and the new rule.</p>
+<pre><code class="language-python">with st.expander(&quot;What changed&quot;):
+    st.markdown(
+        &quot;2026-04-01. Old rule: revenue counted paid and pending bookings. &quot;
+        &quot;New rule: paid bookings only. March 2026 was 1.35M and is now 1.20M.&quot;
+    )
+</code></pre>
+<h2>Common mistakes</h2>
+<ul>
+<li>Showing the time the job ran as if it were the age of the data.</li>
+<li>Typing the date or a definition into the app. It stays the same when the data or the file changes.</li>
+<li>Warning on every visit. Readers stop reading a warning that is always there.</li>
+<li>Naming no owner, or naming a whole team.</li>
+<li>Changing a definition and telling nobody.</li>
+</ul>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>
