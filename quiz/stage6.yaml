@@ -1,0 +1,113 @@
+topic: stage6
+questions:
+  - id: stage6_01
+    difficulty: easy
+    type: multiple_choice
+    prompt: "What should a reader see first on a dashboard page?"
+    options:
+      a: "The few key numbers the team watches"
+      b: "The table of every booking behind the numbers"
+      c: "A long note on how each query was written"
+      d: "The smallest breakdown, such as one city by day"
+    answer: a
+    explanation: |
+      A page reads from top to bottom: KPI row, trend, breakdown, then detail rows. The key numbers answer the main question at once.
+    related_item: page_order
+
+  - id: stage6_02
+    difficulty: easy
+    type: multiple_choice
+    prompt: "An has twelve numbers that someone might like. How many belong in the KPI row?"
+    options:
+      a: "All twelve, so nobody has to ask for one"
+      b: "Three to five of the most important"
+      c: "Only one, because a row cannot hold more"
+      d: "As many as fit on the screen without scrolling"
+    answer: b
+    explanation: |
+      With more than five numbers nothing stands out. Other numbers can go lower on the page.
+    related_item: page_order
+
+  - id: stage6_03
+    difficulty: medium
+    type: multiple_choice
+    prompt: "A KPI shows `2,268` paid bookings for February 2026 with the delta `-23.0%`, compared with January. What does it say?"
+    options:
+      a: "February had 23.0% of the bookings that January had"
+      b: "February had 23 bookings fewer than January had"
+      c: "February had 23.0% fewer bookings than January"
+      d: "Bookings will fall by 23.0% again next month"
+    answer: c
+    explanation: |
+      A percent delta is the change relative to the earlier period: 2,268 / 2,947 - 1 is about -23.0%. It says nothing about the next month.
+    related_item: kpi_delta
+
+  - id: stage6_04
+    difficulty: medium
+    type: multiple_choice
+    prompt: "For which metric should you pass `delta_color=\"inverse\"` to `st.metric`?"
+    options:
+      a: "Paid revenue, because money matters the most"
+      b: "Any metric that happens to be down this month"
+      c: "Paid bookings, because it is a count, not money"
+      d: "Cancellation rate, because a rise is bad news"
+    answer: d
+    explanation: |
+      `inverse` makes a rise red and a fall green. That fits metrics where up is bad. It depends on the meaning of the metric, not on which way it moved this month.
+    related_item: kpi_delta
+
+  - id: stage6_05
+    difficulty: medium
+    type: multiple_choice
+    prompt: "The cancellation rate goes from 8.75% to 7.22%. Which sentence is correct?"
+    options:
+      a: "It fell by about 1.5 percentage points"
+      b: "It fell by about 1.5 percent of its old value"
+      c: "It fell by about 17.5 percentage points"
+      d: "It fell to about 1.5 percent of all bookings"
+    answer: a
+    explanation: |
+      8.75 - 7.22 = 1.53 percentage points. Relative to the old rate that is 1.53 / 8.75, about 17.5 percent.
+    related_item: kpi_delta
+
+  - id: stage6_06
+    difficulty: medium
+    type: multiple_choice
+    prompt: "The city bars add up to more than the paid revenue KPI above them. What is the most likely cause?"
+    options:
+      a: "Streamlit rounds each bar up before drawing it"
+      b: "The city query uses another status or date filter"
+      c: "A bar chart cannot show sums that match a metric"
+      d: "The cache always returns old rows to charts first"
+    answer: b
+    explanation: |
+      The parts and the total must use the same definition and the same period. Compare the `WHERE` clauses of the two queries.
+    related_item: one_page
+
+  - id: stage6_07
+    difficulty: easy
+    type: multiple_choice
+    prompt: "A script calls `st.altair_chart(...)` and then, further down, `st.metric(...)`. Neither uses a column or container. Where does the metric appear?"
+    options:
+      a: "Above the chart, as metrics always go first"
+      b: "Beside the chart, in a second column"
+      c: "Below the chart, following the call order"
+      d: "Wherever the reader last dragged it to"
+    answer: c
+    explanation: |
+      Streamlit adds elements to the page in the order the script calls them. To move the metric up, move its code up.
+    related_item: one_page
+
+  - id: stage6_08
+    difficulty: easy
+    type: multiple_choice
+    prompt: "The average booking value is `431.81138899`. Which is the best way to show it in a KPI?"
+    options:
+      a: "`431.81138899`"
+      b: "`431.811 USD`"
+      c: "`0.00043M`"
+      d: "`$432`"
+    answer: d
+    explanation: |
+      Round to what the reader can use. Whole dollars are enough to compare months, and `$` says it is money.
+    related_item: kpi_row

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Lay out the page</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:48px auto;padding:0 24px;color:#1a1a1a;line-height:1.6}
+h1,h2,h3{margin-top:2em}code{background:#f0f0f0;padding:2px 6px;border-radius:4px;font-size:.9em}
+pre{background:#f0f0f0;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+img{max-width:100%;border-radius:6px;margin:16px auto;display:block}
+blockquote{border-left:4px solid #ccc;margin:0;padding:4px 16px;color:#555}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#f0f0f0}</style>
+</head>
+<body>
+<h1>Lay out the page</h1>
+<p>Hoa opens the dashboard between two meetings. She has ten seconds. She needs the main numbers first, and each number needs something to compare it with.</p>
+<h2>Top to bottom</h2>
+<p>People read a page from the top. Put the most important thing there.</p>
+<ol>
+<li><strong>KPI row</strong>: the three to five numbers the team watches most, side by side. A <strong>KPI</strong> is a key performance indicator. With more than five, nothing stands out.</li>
+<li><strong>Trend</strong>: how the main number moved over time.</li>
+<li><strong>Breakdown</strong>: which city or channel makes up the number.</li>
+<li><strong>Detail</strong>: the rows behind it, for the reader who wants to check.</li>
+</ol>
+<p><img alt="A page in four bands, read from top to bottom. A KPI row for January 2026 shows paid revenue of 1,333,160 dollars, 2,947 paid bookings and an average booking value of 452 dollars. Below it are a monthly revenue trend, revenue bars by city, and a table of booking rows." src="../../images/stage6/page_order/01_four_bands.png" /></p>
+<h2>A KPI row in Streamlit</h2>
+<p>Here are two numbers for January 2026, side by side. Save this as <code>kpi_example.py</code> in the course folder:</p>
+<pre><code class="language-python">import duckdb
+import streamlit as st
+
+DB = &quot;data/homestay.duckdb&quot;
+
+
+def month_totals(first_day):
+    with duckdb.connect(DB, read_only=True) as con:
+        return con.execute(&quot;&quot;&quot;
+            SELECT
+                sum(amount) FILTER (WHERE status = 'paid') AS revenue,
+                count(*) FILTER (WHERE status = 'paid') AS bookings,
+                count(*) FILTER (WHERE status = 'cancelled') / count(*) AS cancellation_rate
+            FROM fct_bookings
+            WHERE date_trunc('month', created_at) = ?
+        &quot;&quot;&quot;, [first_day]).df().iloc[0]
+
+
+december = month_totals(&quot;2025-12-01&quot;)
+january = month_totals(&quot;2026-01-01&quot;)
+
+st.title(&quot;January 2026&quot;)
+left, right = st.columns(2)
+left.metric(&quot;Paid revenue&quot;, f&quot;${january['revenue']:,.0f}&quot;)
+right.metric(&quot;Paid bookings&quot;, f&quot;{january['bookings']:,.0f}&quot;)
+</code></pre>
+<p>Run it:</p>
+<pre><code class="language-bash">streamlit run kpi_example.py
+</code></pre>
+<p>Under the title you see:</p>
+<pre><code>Paid revenue          Paid bookings
+$1,333,160            2,947
+</code></pre>
+<ul>
+<li><code>st.columns(2)</code> makes two columns of equal width and returns both.</li>
+<li><code>left.metric(label, value)</code> puts one number in the left column. <code>st.metric</code> would put it on the page itself.</li>
+<li><code>.iloc[0]</code> takes the first row of the result, so <code>january['revenue']</code> is one number.</li>
+</ul>
+<h2>Format the numbers</h2>
+<p>A raw <code>1333160.0</code> is hard to read. Format it in an f-string:</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Shows</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>f"${x:,.0f}"</code></td>
+<td><code>$1,333,160</code></td>
+<td>money</td>
+</tr>
+<tr>
+<td><code>f"{x:,.0f}"</code></td>
+<td><code>2,947</code></td>
+<td>counts</td>
+</tr>
+<tr>
+<td><code>f"${x:,.0f}"</code></td>
+<td><code>$452</code></td>
+<td>an average such as 452.38</td>
+</tr>
+<tr>
+<td><code>f"{x:.1%}"</code></td>
+<td><code>7.8%</code></td>
+<td>a rate such as 0.0776</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>,</code> adds the thousands separators.</li>
+<li><code>.0f</code> keeps no decimals.</li>
+<li><code>.1%</code> multiplies by 100, keeps one decimal and adds <code>%</code>.</li>
+</ul>
+<p>Round to what the reader can use. Nobody decides anything because of 38 cents. A headline may even say <code>$1.33M</code>.</p>
+<h2>Add a delta</h2>
+<p>A number alone does not say if things are good. A <strong>delta</strong> is the change from an earlier period. It is the third argument of <code>st.metric</code>.</p>
+<p>Add this to the end of <code>kpi_example.py</code>, then reload the page in your browser:</p>
+<pre><code class="language-python">growth = january[&quot;bookings&quot;] / december[&quot;bookings&quot;] - 1
+st.metric(&quot;Paid bookings&quot;, f&quot;{january['bookings']:,.0f}&quot;, f&quot;{growth:+.1%}&quot;)
+
+points = 100 * (january[&quot;cancellation_rate&quot;] - december[&quot;cancellation_rate&quot;])
+st.metric(&quot;Cancellation rate&quot;, f&quot;{january['cancellation_rate']:.1%}&quot;, f&quot;{points:+.1f} pp&quot;,
+          delta_color=&quot;inverse&quot;)
+</code></pre>
+<p>The two new metrics show:</p>
+<pre><code>Paid bookings
+2,947
+↑ +6.7%      (green)
+
+Cancellation rate
+7.8%
+↓ -0.2 pp    (green)
+</code></pre>
+<ul>
+<li><code>+</code> in the format always writes the sign: <code>+6.7%</code>, <code>-0.2</code>.</li>
+<li>Streamlit reads the sign. A delta that starts with <code>-</code> gets a down arrow and red. A positive delta gets an up arrow and green.</li>
+<li>A delta of zero, such as <code>0.0%</code>, is gray with no arrow.</li>
+<li><code>delta_color="inverse"</code> swaps red and green. Use it when up is bad. Fewer cancellations are good, so this fall is green. The arrow still points down.</li>
+</ul>
+<h2>Percent or percentage points</h2>
+<p>A rate is already a percentage, so &ldquo;it went up 10%&rdquo; can mean two things.</p>
+<p>The cancellation rate was 7.76% in January 2026 and 8.75% in February.</p>
+<ul>
+<li>The <strong>percentage point</strong> change is the difference of the two rates: 8.75 - 7.76 = about <strong>1.0 pp</strong>.</li>
+<li>The <strong>percent</strong> change compares that difference with the old rate: 0.99 / 7.76 = about <strong>13%</strong>.</li>
+</ul>
+<p>Both are correct. For a rate, show points and write <code>pp</code>, so the reader knows which one you mean.</p>
+<h2>One page, one filter set</h2>
+<p>Every part of the page must answer to the same filter and the same definition. If the KPI counts paid bookings in Hue and the chart under it counts all cities, the reader stops trusting both.</p>
+<p>Write the shared rule once and pass the same value to every query:</p>
+<pre><code class="language-python">city = st.selectbox(&quot;City&quot;, [&quot;Hanoi&quot;, &quot;Hue&quot;], key=&quot;city&quot;)
+
+PAID_JANUARY = &quot;&quot;&quot;
+    FROM fct_bookings
+    JOIN dim_listings USING (listing_id)
+    WHERE status = 'paid' AND date_trunc('month', created_at) = DATE '2026-01-01'
+      AND city = ?
+&quot;&quot;&quot;
+
+with duckdb.connect(DB, read_only=True) as con:
+    total = con.execute(&quot;SELECT sum(amount) &quot; + PAID_JANUARY, [city]).fetchone()[0]
+    by_channel = con.execute(
+        &quot;SELECT channel, sum(amount) AS revenue &quot; + PAID_JANUARY + &quot; GROUP BY channel&quot;, [city]
+    ).df()
+
+st.metric(&quot;Paid revenue&quot;, f&quot;${total:,.0f}&quot;)
+st.dataframe(by_channel)
+</code></pre>
+<p>The rows of the table add up to the KPI, for either city. Check that on your own pages: add up the parts and compare.</p>
+<p>The page shows elements in the order your script calls them. So to move something up, move its code up. One exception: what you put in a column appears where you called <code>st.columns</code>, even if you fill the column later.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Too many KPIs.</strong> Ten numbers at the top are a table, not a summary.</li>
+<li><strong>No comparison.</strong> <code>$1,333,160</code> alone does not say if January was good.</li>
+<li><strong>Green for bad news.</strong> Cancellations, costs and errors need <code>delta_color="inverse"</code>.</li>
+<li><strong>Writing <code>%</code> for a difference of two rates.</strong> Write <code>pp</code>.</li>
+<li><strong>Parts that do not add up.</strong> One query has a different status rule or period from the others.</li>
+</ul>
+<p>Press <code>n</code> to move on.</p>
+</body>
+</html>
