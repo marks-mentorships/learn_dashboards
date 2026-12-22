@@ -6,6 +6,9 @@
 --   revenue             paid revenue
 -- visits * conversion * avg_booking_value must equal revenue in every row.
 -- Do not round.
+--
+-- Run it:  python run_sql.py exercises/stage3/build_the_tree.sql
+-- Check it: save, then press v in the course tab.
 
 WITH traffic AS (
     SELECT date_trunc('month', visit_date) AS month, sum(visits) AS visits

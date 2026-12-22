@@ -1,7 +1,7 @@
 """A page whose parts disagree.
 
 Run it: streamlit run exercises/stage6/one_page.py
-Choose a month and add up the city bars. The total is not the number at the top.
+Choose a month and add up the city bars. The total is not the same as the KPI.
 1. Fix the city query: it must use the same definition and the same month as the KPI.
 2. Put the parts in reading order: month filter, KPI, trend chart, city chart.
 """
@@ -30,6 +30,7 @@ trend = query("""
 """)
 month = st.selectbox("Month", trend["month"], key="month")
 
+# TODO: this query ignores the chosen month and does not use the paid rule
 by_city = query("""
     SELECT city, sum(amount) AS revenue
     FROM fct_bookings
@@ -38,6 +39,7 @@ by_city = query("""
     GROUP BY city
 """)
 
+# TODO: the charts and the metric below are not in reading order
 st.altair_chart(
     alt.Chart(by_city, title="Paid revenue by city")
     .mark_bar()

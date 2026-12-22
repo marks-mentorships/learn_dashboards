@@ -27,6 +27,8 @@ def test_largest_city_first(kind):
     ranked = data.sort_values("revenue", ascending=False)["city"].tolist()
     sort = y.get("sort")
     by_field = isinstance(sort, dict) and (sort.get("field"), sort.get("order")) == ("revenue", "descending")
-    if not (sort == "-x" or by_field or sort == ranked):
+    # sort=None keeps the row order, so it passes only when the rows are already ranked
+    rows_ranked = "sort" in y and sort is None and data["city"].tolist() == ranked
+    if not (sort == "-x" or by_field or sort == ranked or rows_ranked):
         pytest.fail('Sort the cities by revenue, largest first: alt.Y("city:N", sort="-x"). '
-                    "Altair ignores the order of the rows.")
+                    "By default Altair sorts names by the alphabet.")

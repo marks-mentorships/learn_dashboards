@@ -11,6 +11,9 @@ Write a test for each of these:
 1. Pending and cancelled bookings are not counted. (The example below is a start, but it is too weak.)
 2. Bookings on the first and on the last day are counted.
 3. A period without bookings gives 0, not None.
+
+Check it: press v in the course tab. Plain pytest does not work here, because
+the checker is what passes paid_revenue to your tests.
 """
 
 import duckdb

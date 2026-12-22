@@ -74,7 +74,7 @@ Behaviour of these versions that shapes the content. All of it was observed, not
 - **DuckDB files**: several processes may read, or one may write. The error is `IO Error: Could not set lock on file`. In one process, opening the same file read-only and read-write at once is also an error.
 - **DuckDB cursors**: `con.sql()` after an unread `con.execute(...)` result raises `ResourceInUseException`. The course uses one short connection per query, so learners do not meet it.
 - **AppTest**: an exception in the app lands in `at.exception` and does not raise. Caches are shared by all AppTest runs in one process. Charts come from `at.get("vega_lite_chart")` with the specification in `.proto.spec`.
-- **Altair**: the order of rows does not sort a bar chart. `sort="-x"` does.
+- **Altair**: by default the order of rows does not sort a bar chart. `sort="-x"` does, and `sort=None` keeps the row order.
 - **Streamlit first run**: it asks for an email address in the terminal. `.streamlit/config.toml` below turns that off, and usage statistics too.
 
 ## Prerequisites (`requires:`)
@@ -585,7 +585,7 @@ def zero_based(channel):
 ### `welcome` — lesson — Welcome: from a table to a dashboard people trust
 
 **Goal.** Know what the course builds, how the course window works, and what makes a dashboard trustworthy.
-**Outline.** 1. *The last mile*: a warehouse full of clean tables helps nobody until someone can read a number. 2. *What "trust" needs*: one definition, a correct query, a fitting chart, a test, a freshness note, an owner. Each one is a stage. 3. *The company*: a homestay booking app in Hanoi. Linh (founder) asks questions, An (analyst) answers them, Hoa (marketing lead) and Bao (sales lead) read dashboards. 4. *How the course runs*: two terminal tabs, the keys, `python run_sql.py <file>` for SQL, `streamlit run <file>` for apps, **Ctrl + C** to stop an app. Both tabs need the virtual environment active. 5. *Build the practice database* with `python data/build.py`.
+**Outline.** 1. *The last mile*: a warehouse full of clean tables helps nobody until someone can read a number. 2. *What "trust" needs*: one definition, a correct query, a fitting chart, a test, a freshness note, an owner. A table gives the stage for each; freshness and owner are both Stage 8. 3. *The company*: a homestay booking app in Hanoi. Linh (founder) asks questions, An (analyst) answers them, Hoa (marketing lead) and Bao (sales lead) read dashboards. 4. *How the course runs*: two terminal tabs, the keys, `python run_sql.py <file>` for SQL, `streamlit run <file>` for apps, **Ctrl + C** to stop an app. Both tabs need the virtual environment active. 5. *Build the practice database* with `python data/build.py`.
 **Diagram.** A path from a table to a dashboard screen with six stops: definition, query, chart, app, test, owner.
 **Worked example.** The two commands and their real output: `python data/build.py`, then `python run_sql.py exercises/stage0/build_data.sql` with the box DuckDB prints (`bookings`, `38305`).
 
@@ -640,7 +640,7 @@ def test_one_row_per_status(kind):
 **Goal.** Know the grain of each practice table, because every metric starts with "one row is one what?".
 **Outline.** 1. *Grain*: the thing one row stands for. 2. *The three modeled tables*: `fct_bookings` (one booking), `fct_visits` (one channel on one day), `dim_listings` (one homestay). Column lists as in this spec's Dataset section. 3. *Facts and dimensions* in one paragraph: facts are events you add up, dimensions describe them. 4. *Three statuses*: paid, pending, cancelled. 5. *The other tables* (`dash_daily_revenue`, `dashboard_catalog`, `tool_scores`, `tool_weights`) are used in Stages 7 to 9. 6. *A Streamlit app in five lines*: `st.title`, `st.metric`, `streamlit run`, open `http://localhost:8501`, `Ctrl + C`.
 **Diagram.** The three tables as boxes with their grain written above each, `listing_id` joining bookings to listings, and `channel` + day joining bookings to visits (drawn as "many bookings for one visits row").
-**Worked example.** The first three rows of `fct_bookings` (bookings 1, 2 and 3 are direct, paid, 2025-01-01, for 600, 180 and 1150 dollars) and of `fct_visits` (direct 141, search 401, social 366).
+**Worked example.** The first three rows of `fct_bookings` (bookings 1, 2 and 3 are direct, paid, 2025-01-01, for 600, 180 and 1150 dollars) and of `fct_visits` (direct 141, search 401, social 366, partner 59).
 
 ### `hello_app` — exercise — Your first Streamlit page
 
@@ -654,6 +654,7 @@ def test_one_row_per_status(kind):
 2. Add a page title with st.title: Homestay
 3. Add a metric with st.metric. Label: Listings. Value: the variable `listings`.
 4. Save the file. In the browser, choose Rerun. Press Ctrl + C in the terminal to stop the app.
+5. Press v in the course tab to check your work.
 """
 
 import os
@@ -773,6 +774,9 @@ def test_both_revenues(kind):
 --   amount         the sum of amount for that status
 --   in_marketing   true when Hoa's rule counts this status (paid)
 --   in_sales       true when Bao's rule counts this status (paid, pending)
+--
+-- Run it:  python run_sql.py exercises/stage1/explain_the_gap.sql
+-- Check it: save, then press v in the course tab.
 
 SELECT
     status,
@@ -817,7 +821,7 @@ def test_gap_by_status(kind):
 ### `metric_anatomy` — lesson — The parts of a metric definition
 
 **Goal.** Name the parts a metric definition needs so that two people cannot read it differently.
-**Outline.** 1. *A name is not a definition.* 2. *The parts*: expression, table, filter, time column, unit, description, owner. 3. *The time column matters*: booking date, payment date and stay date give three different March totals. This course uses the booking date `created_at`. 4. *Where the definition lives*: one view, one semantic layer (a tool that stores metric definitions and writes the SQL) or one YAML file. The place matters less than there being one. 5. *A view as the shared definition*: `CREATE OR REPLACE VIEW ... AS SELECT ...`. In DuckDB write `AS` before an alias such as `day`: `created_at AS day`. Without `AS` it is a syntax error, because `day` is a keyword. 6. *Changing a definition*: announce it, date it, and say what past numbers do.
+**Outline.** 1. *A name is not a definition.* 2. *The parts*: expression, table, filter, time column, unit, description, owner. 3. *The time column matters*: booking date, payment date and stay date can put one booking in three different months (a made-up booking, since `fct_bookings` has only `created_at`). This course uses the booking date `created_at`. 4. *Where the definition lives*: one view, one semantic layer (a tool that stores metric definitions and writes the SQL) or one YAML file. The place matters less than there being one. 5. *A view as the shared definition*: `CREATE OR REPLACE VIEW ... AS SELECT ...`. In DuckDB write `AS` before an alias such as `day`: `created_at AS day`. Without `AS` it is a syntax error, because `day` is a keyword. 6. *Changing a definition*: announce it, date it, and say what past numbers do.
 **Diagram.** One definition card with the seven labelled parts, and two dashboards reading from it, both showing 1.20M.
 **Worked example.** A filled-in definition card for *paid bookings* (`count(*)`, `fct_bookings`, `status = 'paid'`, `created_at`, bookings, An).
 
@@ -832,6 +836,8 @@ def test_gap_by_status(kind):
 #   SELECT <expression> FROM <table> WHERE (<filter>) AND <time_column> BETWEEN ... AND ...
 # description: one full sentence that says which statuses are left out.
 # owner: the person to ask. Use An.
+#
+# Check it: save the file, then press v in the course tab.
 
 name: paid_revenue
 description: TODO
@@ -912,7 +918,10 @@ def test_card_computes_revenue(kind):
 --   revenue    paid revenue
 -- A day and city without paid bookings has no row.
 --
--- Run this file, then look at the view with a SELECT of your own.
+-- To look at the view, add a SELECT on it at the end of this file and run it.
+--
+-- Run it:  python run_sql.py exercises/stage1/define_once.sql
+-- Check it: save, then press v in the course tab.
 
 CREATE OR REPLACE VIEW metric_daily_revenue AS
 SELECT
@@ -962,8 +971,8 @@ def test_view_holds_paid_revenue(kind):
 
 **Goal.** Tell additive, ratio and distinct-count metrics apart, and know which ones you may sum.
 **Outline.** 1. *Additive*: revenue and bookings add up over days and cities. 2. *Ratios*: average booking value and conversion. Divide the totals; never average the averages. 3. *Distinct counts*: active guests. A guest who books in January and in March is one guest in the quarter, but counts in both months. 4. *Fan-out*: joining two fact tables multiplies rows. Group each to the same grain first, then join. 5. *Dividing by zero*: DuckDB returns `inf` for `1/0` and `nan` for `0/0`, not an error. Write `x / nullif(y, 0)` to get `NULL`.
-**Diagram.** Two small fact tables joined on day and channel: one visits row of 141 drawn twice next to two bookings, with the wrong sum 282 crossed out.
-**Worked example.** For Q1 2026: paid guests by month are 2,064, 1,667 and 1,989. They add up to 5,720, but the quarter has 3,906 guests.
+**Diagram.** Two small fact tables joined on day and channel: one visits row of 141 (partner, 2025-12-12, 10 paid bookings) drawn twice next to two of its bookings, with the wrong sum 282 crossed out.
+**Worked example.** For Q4 2025, so the exercise is not given away: paid guests by month are 1,850, 1,950 and 1,955. They add up to 5,755, but the quarter has 3,901 guests.
 
 ### `average_booking_value` — exercise — Average booking value
 
@@ -976,6 +985,9 @@ def test_view_holds_paid_revenue(kind):
 --   city, paid_bookings, revenue, avg_booking_value
 -- The query below averages three monthly averages. A quiet month then weighs as much as a
 -- busy one. Rewrite it so that avg_booking_value is the quarter's revenue / the quarter's bookings.
+--
+-- Run it:  python run_sql.py exercises/stage2/average_booking_value.sql
+-- Check it: save, then press v in the course tab.
 
 WITH monthly AS (
     SELECT
@@ -1039,6 +1051,9 @@ def test_quarter_abv_by_city(kind):
 --    counted once for each booking. Count the bookings by day and channel first, then join.
 -- 2. Partner sites send no traffic on Mondays. That row must still appear, with 0 visits,
 --    0 paid bookings and a conversion of NULL.
+--
+-- Run it:  python run_sql.py exercises/stage2/conversion_rate.sql
+-- Check it: save, then press v in the course tab.
 
 SELECT
     v.visit_date,
@@ -1106,6 +1121,9 @@ def test_daily_conversion_by_channel(kind):
 --   2026-01, 2026-02, 2026-03, and 2026-Q1 for the whole quarter.
 -- The query below gives the three months. Add the quarter with UNION ALL.
 -- Adding up the three months is wrong: a guest who booked in two months would count twice.
+--
+-- Run it:  python run_sql.py exercises/stage2/active_guests.sql
+-- Check it: save, then press v in the course tab.
 
 SELECT strftime(created_at, '%Y-%m') AS period, count(DISTINCT user_id) AS guests
 FROM fct_bookings
@@ -1152,7 +1170,7 @@ def test_guests_by_month_and_quarter(kind):
 **Goal.** Choose a fair comparison and avoid the two usual traps: short months and missing days.
 **Outline.** 1. *A number alone says nothing*: compare it with last month or with the same month last year. 2. *The change*: `(this - last) / last`. 3. *`lag()`* reads the row before. The first row has nothing before it, so its change is `NULL`, not 0. 4. *Fair periods*: February has 28 days and January has 31. A month that is not finished is not comparable with a full one. 5. *Seasons*: last year's March is often the better partner for this March. 6. *Missing days*: `GROUP BY day` returns no row for a day without bookings, so a chart draws a line straight over the gap. Make a list of all days with `generate_series` and `LEFT JOIN` to it.
 **Diagram.** Two line charts of Hue in March 2026: the first skips days without bookings, the second drops to zero on them.
-**Worked example.** Paid revenue March 2026 against March 2025: 1,200,000 against 847,760, up 41.5%. Against February 2026 (1,020,600) it is up 17.6%.
+**Worked example.** Paid revenue March 2026 against March 2025: 1,200,000 against 847,760, up 41.5%. Against February 2026 (1,020,600) it is up 17.6%, but only about 6% per day (31 days against 28).
 
 ### `month_over_month` — exercise — Month over month
 
@@ -1164,6 +1182,9 @@ def test_guests_by_month_and_quarter(kind):
 --   revenue          paid revenue
 --   previous         paid revenue of the month before (NULL for the first month)
 --   change_pct       the change in percent, for example 17.6 (NULL for the first month)
+--
+-- Run it:  python run_sql.py exercises/stage2/month_over_month.sql
+-- Check it: save, then press v in the course tab.
 
 SELECT
     date_trunc('month', created_at) AS month,
@@ -1228,6 +1249,9 @@ def test_monthly_change(kind):
 --   day        2026-01-01 to 2026-03-31, no day missing
 --   revenue    paid revenue in Hue on that day, 0 when there is none
 -- The `days` query already lists every day. Join the bookings to it.
+--
+-- Run it:  python run_sql.py exercises/stage2/missing_days.sql
+-- Check it: save, then press v in the course tab.
 
 WITH days AS (
     SELECT unnest(generate_series(DATE '2026-01-01', DATE '2026-03-31', INTERVAL 1 DAY))::DATE AS day
@@ -1305,6 +1329,9 @@ def test_every_day_has_a_row(kind):
 --   revenue             paid revenue
 -- visits * conversion * avg_booking_value must equal revenue in every row.
 -- Do not round.
+--
+-- Run it:  python run_sql.py exercises/stage3/build_the_tree.sql
+-- Check it: save, then press v in the course tab.
 
 WITH traffic AS (
     SELECT date_trunc('month', visit_date) AS month, sum(visits) AS visits
@@ -1374,13 +1401,16 @@ def test_tree_by_month(kind):
 ```yaml scaffold
 # Paid revenue fell from 1,333,160 in January 2026 to 1,020,600 in February 2026. Find out where.
 #
-# 1. Compare visits, conversion and average booking value between the two months (your last
-#    exercise has them). Write the branch with the largest relative change.
+# 1. Compare visits, conversion and average booking value between the two months (one row per
+#    month: visits, paid bookings / visits, paid revenue / paid bookings).
+#    Write the branch with the largest relative change.
 # 2. Split that branch by channel (direct, partner, search, social) for both months.
 #    Write the channel that changed most, and its value in each month.
 #    Write rates as shares with four decimals, for example 0.0123.
 #
 # Use any SQL you like. A scratch file named scratch.sql is ignored by git.
+#
+# Check it: save the file, then press v in the course tab.
 
 branch: TODO          # visits, conversion or avg_booking_value
 channel: TODO
@@ -1431,7 +1461,7 @@ def test_channel_values(field, month):
     if not isinstance(got, (int, float)) or abs(got - want) > 0.0002:
         pytest.fail(f"`{field}` must be paid bookings / visits for your channel, as a share with four decimals.")
 ```
-**Hints.** 1. Work out the change in percent for each branch: (February - January) / January. One of them stands out. 2. Take your tree query and add `channel` to both `WITH` steps and to the join. 3. The branch is `conversion`. By channel, direct, partner and search barely move. Social goes from 0.0326 to about a third of that. Compute the February value yourself.
+**Hints.** 1. Work out the change in percent for each branch: (February - January) / January. One of them stands out. 2. Take your tree query and add `channel` to both `WITH` steps and to the join. 3. The branch is `conversion`. By channel, direct, partner and search barely move. Social goes from 0.0326 to about 40% of that. Compute the February value yourself.
 
 ### `guardrails` — lesson — Input metrics, output metrics and guardrails
 
@@ -1451,6 +1481,9 @@ def test_channel_values(field, month):
 -- Return one row for each month in the data (15 rows), with the columns:
 --   month, bookings, cancelled, cancellation_rate (a share, such as 0.0722),
 --   over_limit (true when the rate is above 0.08)
+--
+-- Run it:  python run_sql.py exercises/stage3/cancellation_rate.sql
+-- Check it: save, then press v in the course tab.
 
 SELECT
     date_trunc('month', created_at) AS month,
@@ -1513,6 +1546,8 @@ def test_cancellation_rate(kind):
 ```yaml scaffold
 # Write one chart type for each request. Use each type once:
 #   line, bar, stacked bar, scatter, histogram, single number
+#
+# Check it: save the file, then press v in the course tab.
 
 # Linh: "What is our paid revenue this month?"
 revenue_this_month: TODO
@@ -1689,7 +1724,7 @@ def test_titles():
 """Fix a bar chart that misleads.
 
 Run it: streamlit run exercises/stage4/ranked_bars.py
-Bao says: "Hue earns nothing!" It does not. The chart is wrong in three ways:
+Bao says: "Hanoi earns 60 times what Hue earns!" It earns about 19 times that. The chart is wrong in three ways:
 1. The revenue axis does not start at zero.
 2. The cities are in alphabetical order. Sort them by revenue, largest first.
 3. The bars are vertical. Put city on y and revenue on x, so the names are easy to read.
@@ -1798,9 +1833,11 @@ def test_largest_city_first(kind):
     ranked = data.sort_values("revenue", ascending=False)["city"].tolist()
     sort = y.get("sort")
     by_field = isinstance(sort, dict) and (sort.get("field"), sort.get("order")) == ("revenue", "descending")
-    if not (sort == "-x" or by_field or sort == ranked):
+    # sort=None keeps the row order, so it passes only when the rows are already ranked
+    rows_ranked = "sort" in y and sort is None and data["city"].tolist() == ranked
+    if not (sort == "-x" or by_field or sort == ranked or rows_ranked):
         pytest.fail('Sort the cities by revenue, largest first: alt.Y("city:N", sort="-x"). '
-                    "Altair ignores the order of the rows.")
+                    "By default Altair sorts names by the alphabet.")
 ```
 **Hints.** 1. Swap the two encodings first, then look at the scale, then at the order. 2. Without a `scale`, Altair starts bars at zero. An `ORDER BY` in the query does not help: Altair sorts names itself unless you pass `sort`. 3. `x=alt.X("revenue:Q", title="Paid revenue (USD)")` and `y=alt.Y("city:N", title=None, sort="-x")`
 
@@ -2310,7 +2347,7 @@ def test_day_without_bookings(kind):
 ### `caching` — lesson — Cache the queries
 
 **Goal.** Know what a cache saves, when it goes stale, and where it is shared.
-**Outline.** 1. *The cost of reruns*: every click runs every query again. On a cloud warehouse each one costs money. 2. *`@st.cache_data`* stores a function's result for its arguments. The same arguments give the stored result. 3. *`ttl`* (time to live) sets how many seconds a result stays valid. Without it, yesterday's numbers can stay on screen until the app restarts. Choose it from how often the data loads. 4. *All users share the cache.* Never cache a result that only one user may see without the user in the arguments. 5. *`@st.cache_resource`* is for one shared object, such as a connection to a server. This course opens DuckDB for each query, so it does not need it. 6. *Clear it*: press `C` in the browser, or call `st.cache_data.clear()`.
+**Outline.** 1. *The cost of reruns*: every click runs every query again. On a cloud warehouse each one costs money. 2. *`@st.cache_data`* stores a function's result for its arguments. The same arguments give the stored result. 3. *`ttl`* (time to live) sets how many seconds a result stays valid. Without it, yesterday's numbers can stay on screen until the app restarts. Choose it from how often the data loads. 4. *All users share the cache.* Never cache a result that only one user may see without the user in the arguments. 5. *`@st.cache_resource`* is for one shared object, such as a connection to a server. This course opens DuckDB for each query, so it does not need it. 6. *Clear it*: press `C` in the browser, then click **Clear caches**, or call `st.cache_data.clear()`.
 **Diagram.** Two reruns: the first goes through to DuckDB, the second stops at a box labelled cache. A small clock on the box says `ttl=600`.
 **Worked example.** `load_revenue(city)` with a printed line inside it: the line appears in the terminal once for each city, not once for each click.
 
@@ -2454,7 +2491,7 @@ def test_ten_minute_limit():
 ### `page_order` — lesson — Lay out the page
 
 **Goal.** Put things in the order a reader needs them, and give each number a comparison.
-**Outline.** 1. *Top to bottom*: the KPI row (three to five key numbers), then the trend, then the breakdown, then detail rows. 2. *KPI row in Streamlit*: `st.columns(3)`, then `column.metric(...)`. 3. *Number format*: `$1,200,000`, `2,779`, `$432`. Round to what the reader can use. 4. *A delta*: `st.metric(label, value, delta)`. Streamlit colors a delta that starts with `-` red and any other green. `delta_color="inverse"` swaps the colors for metrics where up is bad. 5. *Percent or percentage points*: a rate that goes from 8.75% to 7.22% fell by 1.5 percentage points. 6. *One page, one filter set*: every part must answer to the same filter and the same definition.
+**Outline.** 1. *Top to bottom*: the KPI row (three to five key numbers), then the trend, then the breakdown, then detail rows. 2. *KPI row in Streamlit*: `st.columns(3)`, then `column.metric(...)`. 3. *Number format*: `$1,200,000`, `2,779`, `$432`. Round to what the reader can use. 4. *A delta*: `st.metric(label, value, delta)`. Streamlit colors a delta that starts with `-` red and any other green. A zero delta is gray with no arrow. `delta_color="inverse"` swaps the colors for metrics where up is bad. 5. *Percent or percentage points*: a rate that goes from 8.75% to 7.22% fell by 1.5 percentage points. 6. *One page, one filter set*: every part must answer to the same filter and the same definition.
 **Diagram.** A page wireframe with four bands: KPI row, trend, breakdown, detail, and an arrow for the reading order.
 **Worked example.** A two-column row for January 2026 with revenue `$1,333,160` and paid bookings `2,947`.
 
@@ -2697,7 +2734,7 @@ def test_cancellation_delta(kind):
 """A page whose parts disagree.
 
 Run it: streamlit run exercises/stage6/one_page.py
-Choose a month and add up the city bars. The total is not the number at the top.
+Choose a month and add up the city bars. The total is not the same as the KPI.
 1. Fix the city query: it must use the same definition and the same month as the KPI.
 2. Put the parts in reading order: month filter, KPI, trend chart, city chart.
 """
@@ -2726,6 +2763,7 @@ trend = query("""
 """)
 month = st.selectbox("Month", trend["month"], key="month")
 
+# TODO: this query ignores the chosen month and does not use the paid rule
 by_city = query("""
     SELECT city, sum(amount) AS revenue
     FROM fct_bookings
@@ -2734,6 +2772,7 @@ by_city = query("""
     GROUP BY city
 """)
 
+# TODO: the charts and the metric below are not in reading order
 st.altair_chart(
     alt.Chart(by_city, title="Paid revenue by city")
     .mark_bar()
@@ -2873,6 +2912,9 @@ Write a test for each of these:
 1. Pending and cancelled bookings are not counted. (The example below is a start, but it is too weak.)
 2. Bookings on the first and on the last day are counted.
 3. A period without bookings gives 0, not None.
+
+Check it: press v in the course tab. Plain pytest does not work here, because
+the checker is what passes paid_revenue to your tests.
 """
 
 import duckdb
@@ -3011,6 +3053,9 @@ def test_your_tests_notice(mistake):
 --   source_revenue      paid revenue from fct_bookings
 --   dashboard_revenue   revenue from dash_daily_revenue, NULL when the day is missing there
 -- A correct dashboard would give no rows at all. This one gives three.
+--
+-- Run it:  python run_sql.py exercises/stage7/reconcile_to_source.sql
+-- Check it: save, then press v in the course tab.
 
 WITH source AS (
     SELECT created_at AS day, sum(amount) AS source_revenue
@@ -3065,9 +3110,9 @@ def test_wrong_days(kind):
 ### `test_an_app` — lesson — Test an app without a browser
 
 **Goal.** Drive a Streamlit app from Python.
-**Outline.** 1. *AppTest* runs an app in memory: `from streamlit.testing.v1 import AppTest`, then `at = AppTest.from_file("app.py", default_timeout=30).run()`. 2. *Read the page*: `at.metric[0].value`, `at.title[0].value`, `at.dataframe[0].value`. 3. *Act like a user*: `at.selectbox(key="city").select("Hanoi").run()`. Without `.run()` nothing happens. 4. *An error in the app does not fail your test.* It lands in `at.exception`, so check `assert not at.exception` after each run. 5. *What to test*: the page opens, the key number is right, a filter changes the number, every option works. 6. *Limits*: AppTest does not draw the page. It has no `at.altair_chart`, and it cannot tell you that a chart is ugly.
+**Outline.** 1. *AppTest* runs an app in memory: `from streamlit.testing.v1 import AppTest`, then `at = AppTest.from_file("app.py", default_timeout=30).run()`. 2. *Read the page*: `at.metric[0].value`, `at.title[0].value`, `at.dataframe[0].value`. 3. *Act like a user*: `at.selectbox(key="city").select("Hanoi").run()`. Without `.run()` nothing happens. 4. *An error in the app does not fail your test.* It lands in `at.exception`, so check `assert not at.exception` after each run. Reading an element that was never drawn, such as `at.metric[0]`, raises `IndexError`. `from_file` resolves a relative path from the folder of the calling file. 5. *What to test*: the page opens, the key number is right, a filter changes the number, every option works. 6. *Limits*: AppTest does not draw the page. It has no `at.altair_chart`, and it cannot tell you that a chart is ugly.
 **Diagram.** A test script on the left with three arrows to a headless app: run, select, read.
-**Worked example.** A test for `exercises/stage0/hello_app.py`: title `Homestay`, metric `120`.
+**Worked example.** A test for `exercises/stage0/hello_app.py` (it needs that exercise finished): title `Homestay`, metric `120`.
 
 ### `app_test` — exercise — Test the revenue app
 
@@ -3082,6 +3127,9 @@ then with broken copies of it. For each broken copy, at least one of your tests 
 1. The page opens without an error and shows a paid revenue of $1,200,000.
 2. After choosing Hanoi, the paid revenue is $394,020.
 3. Every option in the city filter works without an error.
+
+Check it: press v in the course tab. Plain pytest does not work here, because
+the checker is what passes app_path to your tests.
 """
 
 from streamlit.testing.v1 import AppTest
@@ -3430,6 +3478,9 @@ def test_definitions_expander(page):
 --   retire       nobody opened it in the last 90 days, with or without an owner
 --   find owner   people use it, but it has no owner
 --   keep         everything else
+--
+-- Run it:  python run_sql.py exercises/stage8/audit_dashboards.sql
+-- Check it: save, then press v in the course tab.
 
 SELECT
     dashboard_id,
@@ -3690,6 +3741,8 @@ def test_reading_order():
 #   team_can_run_it           can the people we have do the work?
 #   modeling_layer            can we define a metric once?
 #   fits_elt                  does it work on raw tables transformed in the warehouse?
+#
+# Check it: save the file, then press v in the course tab.
 
 # "Marketing and sales both have a chart called Revenue. They show 1.20M and 1.35M."
 two_revenues: TODO
@@ -3762,6 +3815,9 @@ def test_question(line):
 --
 -- Return tool and total (the sum of score * weight), best tool first.
 -- modeling_layer is a must-have: leave out every tool that scored 0 on it.
+--
+-- Run it:  python run_sql.py exercises/stage9/score_tools.sql
+-- Check it: save, then press v in the course tab.
 
 SELECT tool, sum(score) AS total  -- TODO: use the weights
 FROM tool_scores

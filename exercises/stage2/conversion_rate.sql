@@ -8,6 +8,9 @@
 --    counted once for each booking. Count the bookings by day and channel first, then join.
 -- 2. Partner sites send no traffic on Mondays. That row must still appear, with 0 visits,
 --    0 paid bookings and a conversion of NULL.
+--
+-- Run it:  python run_sql.py exercises/stage2/conversion_rate.sql
+-- Check it: save, then press v in the course tab.
 
 SELECT
     v.visit_date,

@@ -1,7 +1,7 @@
 """Fix a bar chart that misleads.
 
 Run it: streamlit run exercises/stage4/ranked_bars.py
-Bao says: "Hue earns nothing!" It does not. The chart is wrong in three ways:
+Bao says: "Hanoi earns 60 times what Hue earns!" It earns about 19 times that. The chart is wrong in three ways:
 1. The revenue axis does not start at zero.
 2. The cities are in alphabetical order. Sort them by revenue, largest first.
 3. The bars are vertical. Put city on y and revenue on x, so the names are easy to read.

@@ -4,6 +4,9 @@
 -- Return one row for each month in the data (15 rows), with the columns:
 --   month, bookings, cancelled, cancellation_rate (a share, such as 0.0722),
 --   over_limit (true when the rate is above 0.08)
+--
+-- Run it:  python run_sql.py exercises/stage3/cancellation_rate.sql
+-- Check it: save, then press v in the course tab.
 
 SELECT
     date_trunc('month', created_at) AS month,

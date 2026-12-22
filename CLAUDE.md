@@ -50,7 +50,7 @@ Commit every one of these, including the built `.html` and `.png`. The commands 
 
 Every exercise has `verifier: dashboard`. `DashboardVerifier` checks the syntax for the file type, then runs the file named in `test:` with pytest. Use the helpers in `verifier/checks.py`.
 
-- Run every SQL and app check on both datasets: `@pytest.mark.parametrize("kind", KINDS)`. The second one has other numbers, so a typed-in answer fails. Only written answers (`.yml`) are checked on the course data alone.
+- Run every SQL and app check on both datasets: `@pytest.mark.parametrize("kind", KINDS)`. The second one has other numbers, so a typed-in answer fails. Fixed written answers in `.yml` files are checked on the course data alone.
 - Check the result, not the wording of the code. Learners may get there another way. The one exception is `ttl` in `cache_queries`, which cannot be seen from outside.
 - Never measure time. Count calls instead, as `cache_queries` does.
 - The untouched scaffold must fail. So must the common wrong answer.

@@ -6,6 +6,9 @@ then with broken copies of it. For each broken copy, at least one of your tests 
 1. The page opens without an error and shows a paid revenue of $1,200,000.
 2. After choosing Hanoi, the paid revenue is $394,020.
 3. Every option in the city filter works without an error.
+
+Check it: press v in the course tab. Plain pytest does not work here, because
+the checker is what passes app_path to your tests.
 """
 
 from streamlit.testing.v1 import AppTest

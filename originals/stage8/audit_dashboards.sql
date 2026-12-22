@@ -5,6 +5,9 @@
 --   retire       nobody opened it in the last 90 days, with or without an owner
 --   find owner   people use it, but it has no owner
 --   keep         everything else
+--
+-- Run it:  python run_sql.py exercises/stage8/audit_dashboards.sql
+-- Check it: save, then press v in the course tab.
 
 SELECT
     dashboard_id,

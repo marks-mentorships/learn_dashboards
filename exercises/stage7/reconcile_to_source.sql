@@ -6,6 +6,9 @@
 --   source_revenue      paid revenue from fct_bookings
 --   dashboard_revenue   revenue from dash_daily_revenue, NULL when the day is missing there
 -- A correct dashboard would give no rows at all. This one gives three.
+--
+-- Run it:  python run_sql.py exercises/stage7/reconcile_to_source.sql
+-- Check it: save, then press v in the course tab.
 
 WITH source AS (
     SELECT created_at AS day, sum(amount) AS source_revenue

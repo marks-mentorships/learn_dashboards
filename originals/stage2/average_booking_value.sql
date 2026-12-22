@@ -4,6 +4,9 @@
 --   city, paid_bookings, revenue, avg_booking_value
 -- The query below averages three monthly averages. A quiet month then weighs as much as a
 -- busy one. Rewrite it so that avg_booking_value is the quarter's revenue / the quarter's bookings.
+--
+-- Run it:  python run_sql.py exercises/stage2/average_booking_value.sql
+-- Check it: save, then press v in the course tab.
 
 WITH monthly AS (
     SELECT

@@ -4,6 +4,9 @@
 --   day        2026-01-01 to 2026-03-31, no day missing
 --   revenue    paid revenue in Hue on that day, 0 when there is none
 -- The `days` query already lists every day. Join the bookings to it.
+--
+-- Run it:  python run_sql.py exercises/stage2/missing_days.sql
+-- Check it: save, then press v in the course tab.
 
 WITH days AS (
     SELECT unnest(generate_series(DATE '2026-01-01', DATE '2026-03-31', INTERVAL 1 DAY))::DATE AS day

@@ -11,6 +11,7 @@ node_modules
 data/*.duckdb
 data/*.duckdb.wal
 scratch.sql
+scratch_app.py
 progress.txt
 curriculum.html
 certificate.html

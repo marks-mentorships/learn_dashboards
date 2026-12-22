@@ -1,5 +1,7 @@
 # Write one chart type for each request. Use each type once:
 #   line, bar, stacked bar, scatter, histogram, single number
+#
+# Check it: save the file, then press v in the course tab.
 
 # Linh: "What is our paid revenue this month?"
 revenue_this_month: TODO

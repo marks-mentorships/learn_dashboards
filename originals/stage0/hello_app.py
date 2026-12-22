@@ -5,6 +5,7 @@
 2. Add a page title with st.title: Homestay
 3. Add a metric with st.metric. Label: Listings. Value: the variable `listings`.
 4. Save the file. In the browser, choose Rerun. Press Ctrl + C in the terminal to stop the app.
+5. Press v in the course tab to check your work.
 """
 
 import os

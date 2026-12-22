@@ -4,6 +4,8 @@
 #   SELECT <expression> FROM <table> WHERE (<filter>) AND <time_column> BETWEEN ... AND ...
 # description: one full sentence that says which statuses are left out.
 # owner: the person to ask. Use An.
+#
+# Check it: save the file, then press v in the course tab.
 
 name: paid_revenue
 description: TODO

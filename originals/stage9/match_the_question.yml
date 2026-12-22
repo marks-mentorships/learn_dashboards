@@ -5,6 +5,8 @@
 #   team_can_run_it           can the people we have do the work?
 #   modeling_layer            can we define a metric once?
 #   fits_elt                  does it work on raw tables transformed in the warehouse?
+#
+# Check it: save the file, then press v in the course tab.
 
 # "Marketing and sales both have a chart called Revenue. They show 1.20M and 1.35M."
 two_revenues: TODO

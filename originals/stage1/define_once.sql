@@ -6,7 +6,10 @@
 --   revenue    paid revenue
 -- A day and city without paid bookings has no row.
 --
--- Run this file, then look at the view with a SELECT of your own.
+-- To look at the view, add a SELECT on it at the end of this file and run it.
+--
+-- Run it:  python run_sql.py exercises/stage1/define_once.sql
+-- Check it: save, then press v in the course tab.
 
 CREATE OR REPLACE VIEW metric_daily_revenue AS
 SELECT
