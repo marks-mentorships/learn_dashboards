@@ -141,7 +141,7 @@ st.dataframe(march, hide_index=True)
 <ul>
 <li><strong>Running the app with <code>python</code>.</strong> <code>python scratch_app.py</code> draws no page. Use <code>streamlit run</code>.</li>
 <li><strong>Running from another folder.</strong> The app then cannot find <code>data/homestay.duckdb</code>. <code>cd</code> to the repo root first.</li>
-<li><strong>Keeping one connection open for the whole app.</strong> It holds the file, so <code>python data/build.py</code> cannot write to it. Use <code>with</code> inside <code>query()</code>.</li>
+<li><strong>Keeping one connection open for the whole app.</strong> While it is open, no other program can open the file for writing. Use <code>with</code> inside <code>query()</code>.</li>
 <li><strong>Expecting a variable to survive a click.</strong> Each rerun starts from the first line.</li>
 </ul>
 <p>Press <code>n</code> to move on.</p>

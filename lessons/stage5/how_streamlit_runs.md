@@ -125,7 +125,7 @@ Save and reload the page. Under the metric you now see:
 
 - **Running the app with `python`.** `python scratch_app.py` draws no page. Use `streamlit run`.
 - **Running from another folder.** The app then cannot find `data/homestay.duckdb`. `cd` to the repo root first.
-- **Keeping one connection open for the whole app.** It holds the file, so `python data/build.py` cannot write to it. Use `with` inside `query()`.
+- **Keeping one connection open for the whole app.** While it is open, no other program can open the file for writing. Use `with` inside `query()`.
 - **Expecting a variable to survive a click.** Each rerun starts from the first line.
 
 Press `n` to move on.

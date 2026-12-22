@@ -12,7 +12,7 @@ ell(1320,210,130,130,{fill:'#fff',fillStyle:'solid'}); line(1320,210,1320,165); 
 text('ttl=600',1410,190,48,'start');
 cyl(1600,200,300,300); text('DuckDB',1750,380,48);
 arrow([[615,275],[1000,285],[1400,290],[1585,300]]);
-text('runs the query',1470,345,38);
+text('runs the query',1455,345,34);
 arrow([[1590,430],[1450,500],[1300,510]]);
 text('stored',1470,560,38);
 arrow([[615,725],[740,690],[850,570]],{stroke:BLUE,strokeWidth:4});
