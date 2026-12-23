@@ -64,7 +64,7 @@ Installed and tested together on 2026-12-22, macOS arm64:
 | pandas | `==3.1.2` | Streamlit 1.69 accepts pandas below 4 |
 | altair | `==6.4.0` | Streamlit 1.69 accepts altair below 7 |
 | pyyaml, pytest | `>=6.0`, `>=8.0` | 6.0.5 and 9.2.0 tested |
-| learn-engine | git tag `v0.1.1` | |
+| learn-engine | git tag `v0.1.2` | |
 
 Pin the first four exactly in `pyproject.toml`: the checks read Streamlit's chart messages and metric colors, which are not a public API. pyarrow arrives with Streamlit (26.0.1 tested).
 

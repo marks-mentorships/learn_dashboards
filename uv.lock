@@ -6,10 +6,10 @@ resolution-markers = [
     "python_full_version >= '3.14' and sys_platform == 'emscripten'",
     "python_full_version >= '3.14' and sys_platform != 'emscripten' and sys_platform != 'win32'",
     "python_full_version >= '3.12' and python_full_version < '3.14' and sys_platform == 'win32'",
-    "python_full_version < '3.12' and sys_platform == 'win32'",
     "python_full_version >= '3.12' and python_full_version < '3.14' and sys_platform == 'emscripten'",
-    "python_full_version < '3.12' and sys_platform == 'emscripten'",
     "python_full_version >= '3.12' and python_full_version < '3.14' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version < '3.12' and sys_platform == 'win32'",
+    "python_full_version < '3.12' and sys_platform == 'emscripten'",
     "python_full_version < '3.12' and sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
 
@@ -261,7 +261,7 @@ dependencies = [
 requires-dist = [
     { name = "altair", specifier = "==6.4.0" },
     { name = "duckdb", specifier = "==2.0.1" },
-    { name = "learn-engine", git = "https://github.com/marks-mentorships/learn_engine?rev=v0.1.1" },
+    { name = "learn-engine", git = "https://github.com/marks-mentorships/learn_engine?rev=v0.1.2" },
     { name = "pandas", specifier = "==3.1.2" },
     { name = "pytest", specifier = ">=8.0" },
     { name = "pyyaml", specifier = ">=6.0" },
@@ -367,8 +367,8 @@ wheels = [
 
 [[package]]
 name = "learn-engine"
-version = "0.1.1"
-source = { git = "https://github.com/marks-mentorships/learn_engine?rev=v0.1.1#b8f085a162d94d99dd5c801bc4623150bbd52303" }
+version = "0.1.2"
+source = { git = "https://github.com/marks-mentorships/learn_engine?rev=v0.1.2#83b0ece0f2202e8a81f482ad20f0471ea5b5ebf8" }
 dependencies = [
     { name = "markdown" },
     { name = "pytest" },
