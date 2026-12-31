@@ -1,3 +1,7 @@
+@AGENTS.md
+
+Everything below is the authoring guide: it applies only when a maintainer asks you to change the course itself, not when you help a learner.
+
 # learn_dashboards: authoring guide
 
 A terminal course about metrics and dashboards (`dashboards-learn`). It runs on **Mac** (zsh) and on **Windows through WSL** (Ubuntu, bash). Learners know SQL up to window functions, basic Python, the terminal and Git. Do not teach those again. They do not know Streamlit or Altair.
